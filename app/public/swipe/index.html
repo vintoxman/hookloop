@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOOKLOOP · Swipe 20 cuts</title>
+<meta name="description" content="Twenty AI cuts on the beat, scored by the HOOKLOOP virality engine. Swipe right on the ones you would post; the finalists go to the room vote.">
+<link rel="icon" href="/assets/favicon-hookloop.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700&family=Geist+Mono:wght@400;500;600&family=Doto:wght@700;900&display=swap">
+<link rel="stylesheet" href="/assets/hl-ui.css">
+<style>
+:root{--bg:#09090b;--panel:#111114;--line:rgba(255,255,255,.09);--ink:#f4f4f6;--mute:#a1a1aa;--dim:#71717a;--acc:#ff4f5e;--blush:#ffc6b5;--ok:#4ade80;--disp:'Inter Tight',Inter,sans-serif}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+body{background:radial-gradient(1100px 560px at 88% -8%,rgba(255,79,94,.18),transparent 60%),var(--bg);min-height:100vh;overflow-x:hidden}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:22px;padding:14px max(3vw,16px);background:rgba(20,12,27,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--disp);font-weight:700;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+.bar nav{display:flex;gap:4px;flex-wrap:wrap}
+.bar nav a{font-weight:600;font-size:14px;text-decoration:none;color:var(--mute);padding:8px 12px;border-radius:999px}
+.bar nav a[aria-current]{color:var(--ink);background:rgba(255,255,255,.08)}
+main{max-width:1240px;margin:0 auto;padding:34px max(3vw,16px) 90px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--acc);margin:0 0 12px}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4vw,50px);line-height:1.08;margin:0 0 14px;max-width:20ch}
+h2{font-family:var(--disp);font-size:clamp(22px,2.6vw,30px);margin:0 0 8px}
+.lede{color:var(--mute);font-size:17px;line-height:1.55;max-width:64ch;margin:0}
+.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:13px 22px;background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--dim);line-height:1.5}
+/* intro */
+.mosaic{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin:26px 0}
+.mosaic div{aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--panel);opacity:.16;filter:grayscale(1);transform:scale(.97);transition:opacity .45s,transform .45s,filter .45s}
+.mosaic div.on{opacity:1;transform:none;filter:none;box-shadow:0 10px 30px -12px rgba(255,79,94,.5)}
+.mosaic img{width:100%;height:100%;object-fit:cover;display:block}
+.gen{font-size:14px;color:var(--mute);min-height:1.4em;margin:0 0 18px}
+/* deck */
+.deckwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,380px);gap:34px;align-items:start;margin-top:8px}
+.stack{position:relative;aspect-ratio:9/16;margin:0 auto;touch-action:pan-y}
+.card{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#000;border:2px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none}
+.card video,.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.card.back{transform:scale(.94) translateY(16px);filter:brightness(.6)}
+.card.top{cursor:grab}
+.card.top:active{cursor:grabbing}
+.card .shade{position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
+.card .meta{position:absolute;left:16px;right:16px;bottom:16px;pointer-events:none}
+.card .fmt{font-family:var(--disp);font-size:20px;font-weight:700;margin:0 0 4px}
+.card .sec{font-size:13px;color:#e8e0f5;margin:0}
+.badge{position:absolute;top:14px;right:14px;background:rgba(20,12,27,.78);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 10px;text-align:center;pointer-events:none}
+.badge b{display:block;font-family:var(--disp);font-size:22px;line-height:1}
+.badge span{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+.stamp{position:absolute;top:56px;font-family:var(--disp);font-weight:700;font-size:34px;padding:6px 14px;border:4px solid;border-radius:12px;opacity:0;pointer-events:none}
+.stamp.like{left:18px;color:var(--ok);border-color:var(--ok);transform:rotate(-14deg)}
+.stamp.nope{right:18px;color:var(--acc);border-color:var(--acc);transform:rotate(14deg)}
+.controls{display:flex;justify-content:center;gap:18px;margin:20px 0 6px}
+.round{width:66px;height:66px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-size:26px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.round:hover{transform:scale(1.07)}
+.round.nope{color:var(--acc);border-color:rgba(255,79,94,.5)}
+.round.like{color:var(--ok);border-color:rgba(95,211,154,.5)}
+.round.small{width:48px;height:48px;font-size:14px}
+.count{text-align:center;color:var(--mute);font-size:14px}
+.prog{height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px auto 0}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.why{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
+.why h3{font-family:var(--disp);font-size:18px;margin:0 0 4px}
+.why .cap{color:var(--blush);font-weight:700;margin:0 0 14px}
+.fac{display:grid;grid-template-columns:1fr 64px;gap:6px 10px;align-items:center;font-size:14px;margin:0 0 14px}
+.fac i{display:block;height:8px;border-radius:8px}
+.fac .pos{background:var(--ok)}
+.fac .neg{background:var(--acc)}
+.why p{color:var(--mute);font-size:14px;line-height:1.5;margin:0 0 10px}
+.keys{font-size:12px;color:var(--dim);margin-top:14px}
+/* finals + results */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:20px 0}
+.fcard{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:9/16}
+.fcard img{width:100%;height:100%;object-fit:cover;display:block}
+.fcard .pc{position:absolute;top:8px;right:8px;background:rgba(20,12,27,.8);border-radius:10px;padding:4px 8px;font-weight:800;font-size:13px}
+.fcard .nm{position:absolute;left:8px;right:8px;bottom:8px;font-weight:700;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.votebox{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start;margin-top:22px}
+.qr{background:#f7f3ff;border-radius:22px;padding:18px;text-align:center;color:#140c1b}
+.qr svg{width:100%;height:auto;display:block}
+.qr b{display:block;margin-top:10px;font-size:14px;word-break:break-all}
+.res{display:flex;flex-direction:column;gap:10px}
+.rrow{display:grid;grid-template-columns:54px 1fr 120px;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.rrow.win{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.rrow img{width:54px;height:96px;object-fit:cover;border-radius:10px}
+.rrow h4{margin:0 0 6px;font-size:15px}
+.bars{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute)}
+.bars span{display:grid;grid-template-columns:76px 1fr 40px;gap:8px;align-items:center}
+.bars i{display:block;height:7px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
+.bars i u{display:block;height:100%;background:var(--blush)}
+.bars i u.room{background:var(--ok)}
+.big{font-family:var(--disp);font-size:24px;text-align:right}
+.big small{display:block;font-family:Inter,sans-serif;font-size:11px;color:var(--mute)}
+.learn{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:22px}
+.learn h3{margin:0 0 10px;font-family:var(--disp);font-size:18px}
+.pref{display:grid;grid-template-columns:200px 1fr 50px;gap:8px 12px;align-items:center;font-size:14px}
+.pref i{display:block;height:8px;border-radius:8px}
+@media(max-width:900px){.deckwrap{grid-template-columns:1fr}.votebox{grid-template-columns:1fr}.mosaic{grid-template-columns:repeat(5,1fr)}.rrow{grid-template-columns:44px 1fr 90px}}
+@media(max-width:720px){.bar{flex-wrap:wrap;gap:6px 14px;padding:10px 14px}.bar nav{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -8px}.bar nav a{white-space:nowrap;padding:7px 10px}}
+.stack,.prog{width:min(380px,86vw,calc((100vh - 250px) * 9 / 16))}
+</style>
+<style>
+/* v2 theme layer */
+h1,h2,h3{letter-spacing:-.028em}
+.eyebrow{display:inline-flex!important;align-items:center;gap:8px;font:500 11px/1 var(--hl-mono)!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--hl-mute)!important}
+.eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--hl-acc);box-shadow:0 0 10px var(--hl-acc)}
+.btn{background:var(--hl-grad);box-shadow:0 10px 30px -12px rgba(255,79,94,.8);transition:transform .2s var(--hl-ease),box-shadow .3s}
+.btn:hover{box-shadow:0 14px 36px -10px rgba(255,79,94,.95)}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--hl-line2);box-shadow:none}
+.lede{color:var(--hl-mute)}
+.card{border-color:rgba(255,255,255,.16)}
+.why,.learn,.rrow{border-color:var(--hl-line)}
+</style>
+</head>
+<body class="hl-ui" id="top">
+<header class="hl-nav">
+  <div class="hl-nav-in">
+    <a class="hl-brand" href="/" aria-label="HOOKLOOP home"><i></i>HOOKLOOP</a>
+    <nav class="hl-links" aria-label="Product">
+      <a href="/studio/">Studio</a>
+      <a href="/swipe/">Swipe</a>
+      <a href="/clips/">Clip finder</a>
+      <a href="/learn/">How it learns</a>
+      <a href="/post/">Post</a>
+    </nav>
+    <div class="hl-cta">
+      <a class="hl-btn hl-btn-ghost" href="/#demo">Watch demo</a>
+      <a class="hl-btn hl-btn-light" href="/studio/">Launch studio</a>
+      <button class="hl-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="hl-sheet"><span></span><span></span></button>
+    </div>
+  </div>
+  <nav class="hl-sheet" id="hl-sheet" aria-label="Menu" hidden>
+    <a href="/">Home</a><a href="/studio/">Studio</a><a href="/swipe/">Swipe</a><a href="/clips/">Clip finder</a><a href="/learn/">How it learns</a><a href="/post/">Post</a><a href="/#demo">Watch the demo</a>
+  </nav>
+</header>
+<main>
+  <section id="intro">
+    <p class="eyebrow">Generate · swipe · vote</p>
+    <h1>Twenty cuts. Swipe. Then the room decides.</h1>
+    <p class="lede">HOOKLOOP made twenty AI cuts of INNA’s “Nirvana”, each on the beat of the part of the song that suits it, and the virality engine scored every one. Swipe right on the ones you would post. Your finalists go to the room vote, and the scores update live.</p>
+    <div class="mosaic" id="mosaic" aria-hidden="true"></div>
+    <p class="gen" id="gen" aria-live="polite"></p>
+    <div class="row"><button class="btn" id="startBtn" type="button">Generate and start swiping</button><span class="note">Generated tonight with Higgsfield (GPT Image 2.6 + Grok Imagine Video), cut by HOOKLOOP. A new batch takes a few minutes.</span></div>
+  </section>
+
+  <section id="deck" hidden>
+    <div class="deckwrap">
+      <div>
+        <div class="stack" id="stack" aria-live="polite"></div>
+        <div class="prog"><i id="progBar"></i></div>
+        <div class="controls">
+          <button class="round nope" id="nopeBtn" type="button" aria-label="Skip this cut">✕</button>
+          <button class="round small" id="soundBtn" type="button" aria-label="Sound on or off">🔈</button>
+          <button class="round like" id="likeBtn" type="button" aria-label="I would post this cut">♥</button>
+        </div>
+        <p class="count" id="count"></p>
+      </div>
+      <aside class="why" id="why" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="finals" hidden>
+    <p class="eyebrow">Your finalists</p>
+    <h2 id="finTitle"></h2>
+    <p class="lede" id="finText"></p>
+    <div class="fgrid" id="fgrid"></div>
+    <div class="row"><button class="btn" id="voteBtn" type="button">Send the finalists to the room vote</button><button class="btn ghost" id="againBtn" type="button">Swipe again</button></div>
+  </section>
+
+  <section id="results" hidden>
+    <p class="eyebrow">Room vote · live</p>
+    <h2>Scan, vote, and watch the scores move</h2>
+    <p class="lede">Each finalist starts at the engine’s prediction. As votes arrive, the score moves toward what the room picks, a little more with every vote.</p>
+    <div class="votebox">
+      <div class="qr"><div id="qr"></div><b id="voteUrl"></b></div>
+      <div><p class="note" id="tally"></p><div class="res" id="res"></div></div>
+    </div>
+    <div class="learn" id="learnBox"></div>
+    <div class="row" style="margin-top:22px"><a class="btn" id="postLink" href="/post/">Post the winner everywhere</a><a class="btn ghost" href="/learn/">How the engine learns from this</a></div>
+  </section>
+</main>
+<script src="/studio/qrcode.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const LBL = {hook: 'Inside the hook', section: 'Chorus or drop energy', start: 'Starts on a hit', fit: 'Format fits the part', motion: 'Movement', cuts: 'Fast cuts', color: 'Vivid colours', caption: 'Caption asks for a response', trend: 'Format that travels'};
+const S = {pool: [], order: [], i: 0, liked: [], noped: [], sound: false, sid: null, timer: 0, finalists: []};
+const media = p => '/studio/' + p;
+const colorOf = p => p >= 65 ? '#5fd39a' : p >= 45 ? '#ffc6b5' : '#ff4f5e';
+
+fetch('/studio/pool.json').then(r => r.json()).then(d => {
+  S.pool = d.pool;
+  $('#mosaic').innerHTML = S.pool.map(p => '<div><img alt="" loading="lazy" src="' + media(p.still) + '"></div>').join('');
+}).catch(() => { $('#gen').textContent = 'Could not load the cuts. Check the connection and reload.'; });
+
+/* intro: reveal the 20 cuts with the steps the engine ran */
+$('#startBtn').addEventListener('click', async () => {
+  if (!S.pool.length) return;
+  $('#startBtn').disabled = true;
+  const steps = ['Finding the hook and the 8 parts of the song…', 'Matching 20 formats to the parts that suit them…', 'Cutting every clip on the beat…', 'Scoring virality: song, format, picture and caption…'];
+  const tiles = [...document.querySelectorAll('#mosaic div')];
+  for (let k = 0; k < tiles.length; k++) {
+    if (k % 5 === 0) $('#gen').textContent = steps[k / 5];
+    tiles[k].classList.add('on'); await new Promise(r => setTimeout(r, 110));
+  }
+  $('#gen').textContent = '20 cuts ready. Swipe right on the ones you would post.';
+  await new Promise(r => setTimeout(r, 500));
+  start();
+});
+
+function start() {
+  const seeded = S.pool.map((p, k) => [((k * 7919) % 20) + 0.5 * (k % 3), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  Object.assign(S, {order: seeded, i: 0, liked: [], noped: []});
+  $('#intro').hidden = true; $('#finals').hidden = true; $('#results').hidden = true; $('#deck').hidden = false;
+  render(); window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function cardHTML(p, top) {
+  const v = p.viral;
+  return '<div class="card ' + (top ? 'top' : 'back') + '">' +
+    (top ? '<video playsinline loop autoplay ' + (S.sound ? '' : 'muted ') + 'poster="' + media(p.still) + '" src="' + media(p.video) + '"></video>' : '<img alt="" src="' + media(p.still) + '">') +
+    '<div class="shade"></div><div class="badge"><b style="color:' + colorOf(v.p) + '">' + v.p + '%</b><span>viral</span></div>' +
+    '<div class="stamp like">POST</div><div class="stamp nope">SKIP</div>' +
+    '<div class="meta"><p class="fmt">' + esc(p.format) + '</p><p class="sec">' + esc(p.winName) + ' · ' + mmss(p.winStart) + '–' + mmss(p.winEnd) + ' · AI-generated</p></div></div>';
+}
+function render() {
+  const n = S.order.length, p = S.order[S.i], q = S.order[S.i + 1];
+  $('#progBar').style.width = (100 * S.i / n) + '%';
+  if (!p) return finals();
+  $('#stack').innerHTML = (q ? cardHTML(q, false) : '') + cardHTML(p, true);
+  $('#count').textContent = (S.i + 1) + ' / ' + n + ' · ' + S.liked.length + ' liked';
+  const v = p.viral, maxAbs = Math.max(1, ...v.factors.map(f => Math.abs(f.pts)));
+  $('#why').innerHTML = '<h3>' + esc(p.format) + '</h3><p class="cap">“' + esc(p.onscreen) + '”</p>' +
+    '<p><b style="color:' + colorOf(v.p) + ';font-size:22px">' + v.p + '%</b> predicted chance to beat the artist’s usual views <span class="note">(range ' + v.lo + '–' + v.hi + '%)</span></p>' +
+    '<div class="fac">' + v.factors.map(f => '<span>' + (f.pts > 0 ? '+' : '−') + ' ' + esc(f.label) + '</span><i class="' + (f.pts > 0 ? 'pos' : 'neg') + '" style="width:' + Math.round(64 * Math.abs(f.pts) / maxAbs) + 'px"></i>').join('') + '</div>' +
+    '<p>' + esc(p.why) + '</p><p class="keys">Keys: ← skip · → post · S sound. Or drag the card.</p>';
+  bindDrag($('#stack .card.top'));
+}
+function decide(like) {
+  const p = S.order[S.i]; if (!p) return;
+  const el = $('#stack .card.top');
+  (like ? S.liked : S.noped).push(p);
+  try { localStorage.setItem('hl_swipes', JSON.stringify({at: Date.now(), liked: S.liked.map(x => x.n), noped: S.noped.map(x => x.n)})); } catch (e) { /* storage off */ }
+  if (el) { el.style.transition = 'transform .35s ease-in, opacity .35s'; el.style.transform = 'translateX(' + (like ? 1 : -1) * 140 + '%) rotate(' + (like ? 24 : -24) + 'deg)'; el.style.opacity = '0'; el.querySelector(like ? '.like' : '.nope').style.opacity = 1; }
+  S.i++; setTimeout(render, 280);
+}
+function bindDrag(el) {
+  if (!el) return;
+  let x0 = 0, y0 = 0, dx = 0, dragging = false;
+  el.addEventListener('pointerdown', e => { dragging = true; x0 = e.clientX; y0 = e.clientY; dx = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+  el.addEventListener('pointermove', e => {
+    if (!dragging) return; dx = e.clientX - x0; const dy = (e.clientY - y0) * 0.3;
+    el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + dx / 18 + 'deg)';
+    el.querySelector('.like').style.opacity = clamp(dx / 110, 0, 1); el.querySelector('.nope').style.opacity = clamp(-dx / 110, 0, 1);
+  });
+  const up = () => { if (!dragging) return; dragging = false; if (Math.abs(dx) > 110) decide(dx > 0); else { el.style.transition = 'transform .25s'; el.style.transform = ''; el.querySelector('.like').style.opacity = 0; el.querySelector('.nope').style.opacity = 0; } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+$('#likeBtn').addEventListener('click', () => decide(true));
+$('#nopeBtn').addEventListener('click', () => decide(false));
+$('#soundBtn').addEventListener('click', toggleSound);
+function toggleSound() { S.sound = !S.sound; $('#soundBtn').textContent = S.sound ? '🔊' : '🔈'; const v = $('#stack video'); if (v) { v.muted = !S.sound; v.play().catch(() => {}); } }
+document.addEventListener('keydown', e => {
+  if ($('#deck').hidden || e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight') decide(true); else if (e.key === 'ArrowLeft') decide(false); else if (e.key === 's' || e.key === 'S') toggleSound();
+});
+
+/* finalists */
+function finals() {
+  $('#deck').hidden = true; $('#finals').hidden = false;
+  S.finalists = S.liked.slice().sort((a, b) => b.viral.p - a.viral.p).slice(0, 12);
+  const n = S.finalists.length;
+  $('#finTitle').textContent = n ? n + ' finalist' + (n > 1 ? 's' : '') + ', sorted by predicted virality' : 'No finalists yet';
+  $('#finText').textContent = n ? (S.liked.length > 12 ? 'You liked ' + S.liked.length + '; the 12 with the highest scores go to the vote. ' : '') + 'Send them to the room: everyone votes from their phone.' : 'Swipe right on at least one cut to send it to the room vote.';
+  $('#fgrid').innerHTML = S.finalists.map(p => '<div class="fcard"><img alt="' + esc(p.format) + '" src="' + media(p.still) + '"><span class="pc" style="color:' + colorOf(p.viral.p) + '">' + p.viral.p + '%</span><span class="nm">' + esc(p.format) + '</span></div>').join('');
+  $('#voteBtn').disabled = !n;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+$('#againBtn').addEventListener('click', start);
+
+/* room vote + live scores */
+$('#voteBtn').addEventListener('click', () => {
+  if (!S.finalists.length) return;
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; S.sid = Array.from({length: 5}, () => A[Math.floor(Math.random() * A.length)]).join('');
+  const url = location.origin + '/vote?s=' + S.sid + '&f=' + S.finalists.map(p => p.n).join(',');
+  $('#voteUrl').textContent = url.replace(/^https?:\/\//, '');
+  try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); $('#qr').innerHTML = q.createSvgTag({cellSize: 4, margin: 1, scalable: true}); } catch (e) { $('#qr').textContent = S.sid; }
+  $('#finals').hidden = true; $('#results').hidden = false;
+  learned(); poll(); clearInterval(S.timer); S.timer = setInterval(poll, 2000);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+async function poll() {
+  let counts = [];
+  try { const r = await fetch('/api/votes?s=' + encodeURIComponent(S.sid), {cache: 'no-store'}); const j = await r.json(); counts = j.counts || j.votes || (Array.isArray(j) ? j : []); } catch (e) { /* keep last view */ }
+  const F = S.finalists, votes = F.map(p => +counts[p.n - 1] || 0), total = votes.reduce((a, b) => a + b, 0), top = Math.max(1, ...votes);
+  const lr = Math.min(0.6, total / 30);
+  const rows = F.map((p, k) => { const room = total ? Math.round(100 * votes[k] / top) : 0; const upd = Math.round(p.viral.p + lr * (room - p.viral.p)); return {p, v: votes[k], share: total ? Math.round(100 * votes[k] / total) : 0, upd}; });
+  const best = rows.reduce((a, b) => (b.upd > a.upd ? b : a), rows[0]);
+  $('#tally').textContent = total ? total + ' vote' + (total > 1 ? 's' : '') + ' so far · the room now weighs ' + Math.round(lr * 100) + '% against the engine' : 'Waiting for the first vote: the scores below are the engine’s predictions.';
+  $('#res').innerHTML = rows.sort((a, b) => b.upd - a.upd).map(r => '<div class="rrow' + (r === best && total ? ' win' : '') + '"><img alt="" src="' + media(r.p.still) + '"><div><h4>' + esc(r.p.format) + (r === best && total ? ' · leading' : '') + '</h4><div class="bars">' +
+    '<span>Engine<i><u style="width:' + r.p.viral.p + '%"></u></i>' + r.p.viral.p + '%</span><span>Room<i><u class="room" style="width:' + r.share + '%"></u></i>' + r.v + '</span></div></div>' +
+    '<div class="big" style="color:' + colorOf(r.upd) + '">' + r.upd + '%<small>' + (total ? 'after the vote' : 'predicted') + '</small></div></div>').join('');
+  $('#postLink').href = '/post/?n=' + best.p.n;
+}
+/* what your swipes taught the engine: liked minus skipped, factor by factor */
+function learned() {
+  const keys = Object.keys(LBL), L = S.liked, N = S.noped;
+  if (!L.length || !N.length) { $('#learnBox').innerHTML = '<h3>What your swipes taught the engine</h3><p class="note">Like some cuts and skip some others, and the engine learns which factors your team rewards.</p>'; return; }
+  const m = (arr, k) => arr.reduce((s, p) => s + p.viral.x[k], 0) / arr.length;
+  const d = keys.map(k => [k, m(L, k) - m(N, k)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5), mx = Math.max(0.01, ...d.map(x => Math.abs(x[1])));
+  try { localStorage.setItem('hl_taste', JSON.stringify(Object.fromEntries(d))); } catch (e) { /* storage off */ }
+  $('#learnBox').innerHTML = '<h3>What your swipes taught the engine</h3><div class="pref">' + d.map(([k, v]) => '<span>' + (v > 0 ? 'More ' : 'Less ') + esc(LBL[k].toLowerCase()) + '</span><i style="width:' + Math.round(100 * Math.abs(v) / mx) + '%;background:' + (v > 0 ? '#5fd39a' : '#ff4f5e') + '"></i><span>' + (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '</span>').join('') + '</div><p class="note">Liked minus skipped, on each factor the engine scores. The next batch leans this way.</p>';
+}
+})();
+</script>
+<footer class="hl-footer">
+  <div class="hl-footer-in">
+    <nav class="hl-flow" aria-label="The HOOKLOOP flow">
+      <a href="/studio/">Studio</a><i>→</i><a href="/swipe/">Swipe</a><i>→</i><a href="/post/">Post</a><i>→</i><a href="/learn/">How it learns</a><i>·</i><a href="/clips/">Clip finder</a>
+    </nav>
+    <p class="hl-fine">HOOKLOOP, built in 24 hours at HACKSTAGE 2026, Bucharest. Song: INNA, Nirvana (Global Records), used within the event. Every AI scene is labelled.</p>
+    <a class="hl-top" href="#top">Back to top ↑</a>
+  </div>
+</footer>
+<script src="/assets/hl-ui.js" defer></script>
+</body>
+</html>

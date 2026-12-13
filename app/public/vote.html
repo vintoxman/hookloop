@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOOKLOOP vote</title>
+<meta name="description" content="Pick the short video you would post. Your vote shows up live on the HOOKLOOP studio screen.">
+<link rel="icon" href="/favicon-hookloop.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700&family=Geist+Mono:wght@400;500;600&family=Doto:wght@700;900&display=swap">
+<link rel="stylesheet" href="/assets/hl-ui.css">
+<style>
+:root{color-scheme:dark;--bg:#09090b;--panel:#141418;--ink:#f4f4f6;--mute:#a1a1aa;--acc:#ff4f5e;--acc2:#ffc6b5;--ok:#4ade80}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:18px 16px 40px;max-width:560px;margin-inline:auto}
+.oldhead{display:flex;align-items:center;gap:10px;font-family:'Inter Tight',Inter,sans-serif;font-weight:700;font-size:18px}
+.oldhead i{width:12px;height:12px;border-radius:50%;background:var(--acc)}
+h1{font-family:'Inter Tight',Inter,sans-serif;font-size:26px;line-height:1.1;margin:18px 0 6px}
+p{margin:0 0 14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button{all:unset;cursor:pointer;position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--panel);outline:3px solid transparent;outline-offset:-3px}
+button:focus-visible{outline-color:var(--acc2)}
+button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+button span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font-size:12px;font-weight:600;line-height:1.2;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+button span small{display:block;color:var(--acc2);font-size:11px}
+button b{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;font-size:12px}
+button em{position:absolute;top:6px;right:6px;background:var(--acc);font-style:normal;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px}
+button.on{outline-color:var(--acc)}
+button.on b{background:var(--acc)}
+.ok{margin-top:16px;background:var(--panel);border-radius:14px;padding:14px 16px;font-weight:600}
+.ok::before{content:"✓ ";color:var(--ok)}
+small.note{display:block;margin-top:18px;color:var(--mute);font-size:13px}
+</style>
+<style>h1{font-family:var(--hl-display)!important;font-weight:600!important;letter-spacing:-.028em}</style>
+</head>
+<body class="hl-ui">
+<header class="hl-nav"><div class="hl-nav-in"><a class="hl-brand" href="/" aria-label="HOOKLOOP home"><i></i>HOOKLOOP</a><div class="hl-cta"><a class="hl-btn hl-btn-ghost" href="/">Home</a></div></div></header>
+
+<h1>Which one would you post?</h1>
+<p id="lead">Tap one. You can change your mind until the round ends.</p>
+<div class="grid" id="grid"></div>
+<div class="ok" id="ok" hidden></div>
+<p id="nocode" hidden>Scan the QR code on the studio screen to join the current round.</p>
+<small class="note">Anonymous: only a random device id and your pick are stored. AI cuts are labelled; official clips come from the artist's own video.</small>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code = (new URLSearchParams(location.search).get('s') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+let dev = null;
+try { dev = localStorage.getItem('hl_dev'); } catch (e) {}
+if (!dev) { dev = crypto.randomUUID(); try { localStorage.setItem('hl_dev', dev); } catch (e) {} }
+async function vote(i, name) {
+  if (!code) return;
+  document.querySelectorAll('#grid button').forEach(b => b.classList.toggle('on', +b.dataset.v === i));
+  const ok = $('#ok'); ok.hidden = false; ok.textContent = `Sending your vote for ${name}…`;
+  try {
+    const r = await fetch('/api/vote', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({s: code, v: i, d: dev})});
+    ok.textContent = r.ok ? `Voted for ${name}. Watch the screen.` : 'That did not go through, tap again.';
+  } catch (e) { ok.textContent = 'No connection, tap again.'; }
+}
+async function boot() {
+  if (!code) { $('#nocode').hidden = false; $('#lead').hidden = true; }
+  let tiles = [];
+  const fin = (new URLSearchParams(location.search).get('f') || '').split(',').map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 24);
+  try {
+    if (fin.length) {
+      const d = await (await fetch('/studio/pool.json')).json(), P = {};
+      (d.pool || []).forEach(p => { P[p.n] = p; });
+      tiles = fin.filter(n => P[n]).map(n => ({v: n - 1, name: P[n].format, img: '/studio/' + P[n].still, sec: P[n].winName || ''}));
+      $('#lead').textContent = 'Finalists from the swipe round. Tap the one you would post.';
+    } else {
+      const d = await (await fetch('/studio/campaign.json')).json(), W = {};
+      (d.windows || []).forEach(w => { W[w.id] = w.name; });
+      tiles = (d.variants || []).map(v => ({name: v.format, img: '/studio/' + v.still, sec: W[v.win] || ''}));
+      if (d.official) d.official.tiles.forEach(o => tiles.push({name: o.label || 'Official video', img: `https://i.ytimg.com/vi/${d.official.yt}/mqdefault.jpg`, sec: W[o.win] || '', off: true}));
+      tiles.forEach((t, i) => { t.v = i; });
+    }
+  } catch (e) {}
+  $('#grid').innerHTML = tiles.map((t, i) => `<button type="button" data-i="${i}" data-v="${t.v}" aria-label="${esc(t.name)}${t.sec ? ', ' + esc(t.sec) : ''}"><img src="${esc(t.img)}" alt=""><b>${i + 1}</b>${t.off ? '<em>Official</em>' : ''}<span>${esc(t.name)}<small>${esc(t.sec)}</small></span></button>`).join('');
+  $('#grid').onclick = e => { const b = e.target.closest('button'); if (b) vote(+b.dataset.v, tiles[+b.dataset.i].name); };
+}
+boot();
+}
+</script>
+<script src="/assets/hl-ui.js" defer></script>
+</body>
+</html>

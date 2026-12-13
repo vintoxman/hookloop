@@ -1,0 +1,349 @@
+/* Cascade layer order: reset lowest, then Tailwind/Quanta base, then
+ * components and finally utilities — so Quanta's q-* utilities (e.g.
+ * q-button-*) always win over global element resets. */
+@layer reset, theme, base, components, utilities;
+
+@import "tailwindcss" source(none);
+@source "../src";
+@source "../packages/app-landing/src";
+@source "../packages/quanta/src";
+@import "@higgsfield/quanta/tailwind.css";
+
+/* New in-app Quanta-style components (moved out of the quanta package). Their
+ * CSS uses Tailwind v4 @utility/@source, so it must load through this tailwind
+ * entry. Ordering mirrors quanta's components.css (composer after button;
+ * media-card + generation-card after media). */
+@import "./components/composer/composer.css";
+@import "./components/media-card/media-card.css";
+@import "./components/generation-card/generation-card.css";
+@import "./components/setting-trigger/setting-trigger.css";
+@import "./components/prompt-box/prompt-box.css";
+@import "./components/icon-tile/icon-tile.css";
+
+@import "tw-animate-css";
+/* shadcn v4 base (scrollbar/scroll-fade utilities, toast base) for src/components/ui */
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where([data-theme="default-dark"], [data-theme="default-dark"] *));
+
+/*
+ * Quanta is the visual source of truth. This file imports Quanta's Tailwind
+ * entry once; that entry brings in primitives, semantic theme variables,
+ * typography, z-index, border-width, and q-* component utilities.
+ *
+ * Generated app layout should use normal Tailwind spacing (`p-4`, `gap-2`,
+ * `mt-6`, `h-10`) and Quanta semantic utilities for color/type
+ * (`bg-q-background-primary`, `text-q-body-md-regular`). Do not use old numeric
+ * token classes such as `px-400` / `gap-200`, and do not reach for raw
+ * q-spacing vars in app code. Quanta component internals own their q-* classes.
+ *
+ * The `--spacing: 0.25rem` restoration keeps native Tailwind layout utilities
+ * stable for generated apps and legacy scaffold components. The inline theme
+ * aliases below keep shadcn-style imports rendering while new UI migrates to
+ * Quanta components.
+ */
+@theme {
+  --spacing: 0.25rem;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --color-background: var(--hf-color-background-primary);
+  --color-foreground: var(--hf-color-text-primary);
+  --color-card: var(--hf-color-background-secondary);
+  --color-card-foreground: var(--hf-color-text-primary);
+  --color-popover: var(--hf-color-background-secondary);
+  --color-popover-foreground: var(--hf-color-text-primary);
+  --color-primary: var(--hf-color-button-brand);
+  --color-primary-foreground: var(--hf-color-button-label-brand);
+  --color-secondary: var(--hf-color-background-secondary);
+  --color-secondary-foreground: var(--hf-color-text-primary);
+  --color-muted: var(--hf-color-background-tertiary);
+  --color-muted-foreground: var(--hf-color-text-secondary);
+  --color-accent: var(--hf-color-overlay-hover);
+  --color-accent-foreground: var(--hf-color-text-primary);
+  /* shadcn v4 components use text-destructive on tinted fills — needs the
+   * bright brand red, not the dark error surface */
+  --color-destructive: var(--hf-color-button-destructive);
+  --color-destructive-foreground: var(--hf-color-button-label-destructive);
+  --color-border: var(--hf-color-border-default);
+  --color-input: var(--hf-color-border-default);
+  --color-ring: var(--hf-color-border-focus);
+  --color-ring-offset-background: var(--hf-color-background-primary);
+
+  --color-chart-1: var(--hf-color-lime-500);
+  --color-chart-2: var(--hf-color-pink-500);
+  --color-chart-3: var(--hf-color-blue-500);
+  --color-chart-4: var(--hf-color-yellow-500);
+  --color-chart-5: var(--hf-color-purple-500);
+
+  --color-sidebar: var(--hf-color-background-secondary);
+  --color-sidebar-foreground: var(--hf-color-text-primary);
+  --color-sidebar-primary: var(--hf-color-button-brand);
+  --color-sidebar-primary-foreground: var(--hf-color-button-label-brand);
+  --color-sidebar-accent: var(--hf-color-overlay-hover);
+  --color-sidebar-accent-foreground: var(--hf-color-text-primary);
+  --color-sidebar-border: var(--hf-color-border-default);
+  --color-sidebar-ring: var(--hf-color-border-focus);
+
+  --font-grotesk: var(--hf-type-family-grotesk);
+}
+
+/* Fills used by src/components/ui (badge, tabs, marketing-button), mapped to
+ * Quanta's --hf-gradient-* tokens. */
+@utility badge-gradient-blue {
+  background-image: var(--hf-gradient-badge-blue);
+}
+@utility badge-gradient-pink {
+  background-image: var(--hf-gradient-badge-pink);
+}
+@utility badge-gradient-purple {
+  background-image: var(--hf-gradient-badge-purple);
+}
+@utility glass-sheen {
+  background-image: var(--hf-gradient-glass-sheen);
+}
+@utility gloss-lime {
+  background-image:
+    var(--hf-gradient-special-gloss-lime-angled),
+    linear-gradient(90deg, var(--hf-color-lime-500), var(--hf-color-lime-500));
+}
+@utility gloss-pink {
+  background-image:
+    var(--hf-gradient-special-gloss-pink),
+    linear-gradient(90deg, var(--hf-color-pink-500), var(--hf-color-pink-500));
+}
+
+/* Toast skin (Figma node 4085:2671): compact glass pill, kind-colored fills */
+[data-sonner-toast][data-styled="true"] {
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--hf-color-transparent-light-05);
+  border-radius: var(--hf-radius-300, 12px);
+  background: var(--hf-color-glass-dark);
+  backdrop-filter: blur(40px);
+  box-shadow: 0 6px 6px rgb(0 0 0 / 0.25);
+  color: var(--hf-color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+[data-sonner-toast][data-type="success"] {
+  border-color: var(--hf-color-transparent-light-15);
+  background: #68b922; /* toast/success — raw value in Figma, no hf token */
+  backdrop-filter: none;
+}
+[data-sonner-toast].toast-new {
+  border-color: var(--hf-color-transparent-light-15);
+  background: #7a58ff; /* toast/new — raw value in Figma, no hf token */
+  backdrop-filter: none;
+}
+[data-sonner-toast] [data-close-button] {
+  position: static;
+  order: 9;
+  margin-left: 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  transform: none;
+}
+[data-sonner-toast] [data-close-button]:hover {
+  background: var(--hf-color-overlay-hover);
+}
+
+:root {
+  --radius: 0.625rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--hf-color-background-primary);
+    color: var(--hf-color-text-primary);
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--hf-color-background-primary);
+    color: var(--hf-color-text-primary);
+    font-family: var(--hf-type-family-secondary);
+  }
+
+  * {
+    border-color: var(--hf-color-border-default);
+  }
+}
+
+/* HOOKLOOP v2 landing: minimal black stage, coral-to-amber gradient, fluid reveals. Shared header, buttons and motion live in /assets/hl-ui.css. */
+body:has(.hl-page) { background: #09090b; }
+.hl-page { background: radial-gradient(1200px 640px at 50% -8%, rgba(255, 79, 94, 0.12), transparent 62%), #09090b; color: #f4f4f6; font-family: "Inter", system-ui, sans-serif; font-size: 16px; line-height: 1.6; overflow-x: clip; }
+.hl-page h1, .hl-page h2, .hl-page h3 { font-family: "Inter Tight", "Inter", sans-serif; margin: 0; }
+.hl-page .scroll-scrub__route { top: 76px; }
+.hl-page .scroll-scrub__title { font-family: "Inter Tight", "Inter", sans-serif; letter-spacing: -0.03em; font-weight: 600; }
+
+.v2-hero { position: relative; isolation: isolate; padding: clamp(56px, 9vw, 112px) max(4vw, 16px) clamp(56px, 8vw, 96px); overflow: hidden; }
+.v2-field { --v2-dot: #ffd6c8; position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.v2-beam { position: absolute; z-index: -1; left: 50%; top: -30%; width: 46vw; height: 120%; transform: translateX(-50%) rotate(14deg); background: radial-gradient(closest-side, rgba(255, 79, 94, 0.32), rgba(255, 138, 76, 0.1) 55%, transparent); filter: blur(60px); opacity: 0.75; animation: v2beam 14s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes v2beam { to { transform: translateX(-46%) rotate(4deg); opacity: 0.5; } }
+.v2-hero-in { max-width: 1120px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.v2-badge { display: inline-flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); color: #d4d4d8; font-size: 13px; font-weight: 500; text-decoration: none; transition: border-color 0.2s, background 0.2s; }
+.v2-badge:hover { border-color: rgba(255, 79, 94, 0.5); background: rgba(255, 79, 94, 0.08); }
+.v2-badge-new { font: 600 10px/1 "Geist Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #09090b; background: #f4f4f6; border-radius: 999px; padding: 6px 9px; }
+.v2-h1 { font-size: clamp(42px, 7.4vw, 96px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 600; margin: 26px 0 22px; }
+.v2-sub { color: #a1a1aa; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.6; max-width: 640px; margin: 0 auto; }
+.v2-ctas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 30px; }
+
+.v2-card { width: 100%; max-width: 1040px; margin-top: clamp(44px, 6vw, 72px); text-align: left; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; background: linear-gradient(180deg, rgba(23, 23, 28, 0.92), rgba(13, 13, 16, 0.92)); box-shadow: 0 40px 120px -40px rgba(255, 79, 94, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.02) inset; backdrop-filter: blur(12px); overflow: hidden; }
+.v2-card-top { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); font-size: 13px; color: #d4d4d8; }
+.v2-dots { display: inline-flex; gap: 6px; }
+.v2-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.v2-card-title { flex: 1; font-weight: 500; }
+.v2-ready { font: 500 10px/1 "Geist Mono", monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.08); border-radius: 999px; padding: 6px 10px; }
+.v2-ready::before { content: "● "; }
+.v2-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.v2-kpi { padding: 18px; border-right: 1px solid rgba(255, 255, 255, 0.07); }
+.v2-kpi:last-child { border-right: 0; }
+.v2-kpi-l { display: block; font: 500 10px/1 "Geist Mono", monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #71717a; margin-bottom: 12px; }
+.v2-kpi-n { font: 900 clamp(26px, 3.2vw, 40px)/1 "Doto", "Geist Mono", monospace; color: #f4f4f6; letter-spacing: 0.02em; }
+.v2-kpi-n small { font: 500 12px/1 "Geist Mono", monospace; color: #a1a1aa; margin-left: 4px; }
+.v2-wave { padding: 22px 18px 12px; }
+.v2-wave svg { display: block; width: 100%; height: 120px; overflow: visible; }
+.v2-wave-hook { fill: rgba(255, 79, 94, 0.12); stroke: rgba(255, 79, 94, 0.5); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.v2-wave-sec { stroke: rgba(255, 255, 255, 0.1); stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.v2-wave-path { stroke: rgba(244, 244, 246, 0.42); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.v2-wave-hot { stroke: #ff4f5e; filter: drop-shadow(0 0 6px rgba(255, 79, 94, 0.8)); }
+.v2-wave-head { fill: #ffc6b5; animation: v2scan 7s linear infinite; }
+@keyframes v2scan { from { transform: translateX(0); } to { transform: translateX(998px); } }
+.v2-wave-labels { position: relative; display: flex; justify-content: space-between; margin-top: 10px; font: 500 11px/1 "Geist Mono", monospace; color: #71717a; letter-spacing: 0.06em; }
+.v2-hook-tag { position: absolute; top: 0; transform: translateX(-50%); color: #ffc6b5; white-space: nowrap; }
+.v2-card-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.v2-card-row div { padding: 14px 18px; border-right: 1px solid rgba(255, 255, 255, 0.07); display: flex; flex-direction: column; gap: 4px; }
+.v2-card-row div:last-child { border-right: 0; }
+.v2-card-row span { font: 500 10px/1 "Geist Mono", monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #71717a; }
+.v2-card-row b { font-weight: 500; font-size: 14px; color: #e4e4e7; }
+@media (max-width: 760px) {
+  .v2-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v2-kpi:nth-child(3) { border-right: 0; }
+  .v2-kpi:nth-child(n + 4) { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+  .v2-card-row { grid-template-columns: minmax(0, 1fr); }
+  .v2-card-row div { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+  .v2-hook-tag { display: none; }
+}
+
+.v2-marquee { border-block: 1px solid rgba(255, 255, 255, 0.07); overflow: hidden; padding: 18px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.v2-marquee-track { display: flex; width: max-content; gap: 44px; animation: v2marquee 60s linear infinite; }
+.v2-marquee-track span { font: 500 13px/1 "Geist Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #71717a; white-space: nowrap; display: inline-flex; align-items: center; gap: 44px; }
+.v2-marquee-track span::after { content: "✦"; color: rgba(255, 79, 94, 0.6); }
+.v2-marquee:hover .v2-marquee-track { animation-play-state: paused; }
+@keyframes v2marquee { to { transform: translateX(-50%); } }
+
+.v2-sec { max-width: 1200px; margin: 0 auto; padding: clamp(80px, 11vw, 140px) max(4vw, 16px) 0; }
+.v2-head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-bottom: clamp(32px, 4vw, 52px); }
+.v2-head-c { align-items: center; text-align: center; }
+.v2-h2 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 600; }
+.v2-lede { color: #a1a1aa; font-size: 17px; line-height: 1.6; max-width: 560px; margin: 0; }
+
+.v2-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.v2-feat { grid-column: span 6; position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px 26px 0; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.08); background: linear-gradient(180deg, #121216, #0d0d10); color: inherit; text-decoration: none; overflow: hidden; transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s; min-height: 420px; }
+.v2-feat:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.16); }
+.v2-f-wide { grid-column: span 8; }
+.v2-f-narrow { grid-column: span 4; }
+.v2-feat-copy { display: flex; flex-direction: column; gap: 10px; max-width: 460px; position: relative; z-index: 3; }
+.v2-feat-l { font: 500 11px/1 "Geist Mono", monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #ff8a7f; }
+.v2-feat-t { font-size: 22px; letter-spacing: -0.02em; font-weight: 600; line-height: 1.2; }
+.v2-feat-p { margin: 0; color: #a1a1aa; font-size: 15px; line-height: 1.55; }
+.v2-feat-cta { font-size: 14px; font-weight: 600; color: #f4f4f6; margin-top: 4px; }
+.v2-feat-cta span { display: inline-block; transition: transform 0.25s; }
+.v2-feat:hover .v2-feat-cta span { transform: translateX(4px); }
+.v2-feat-img { display: block; width: calc(100% + 26px); margin-top: auto; border-top-left-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08); border-right: 0; border-bottom: 0; object-fit: cover; object-position: left top; max-height: 300px; box-shadow: 0 -20px 60px -30px rgba(255, 79, 94, 0.45); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.v2-feat:hover .v2-feat-img { transform: translateY(-6px); }
+.v2-f-wide .v2-feat-img { max-height: 330px; object-position: center 30%; }
+.v2-stack { position: relative; margin-top: auto; height: 260px; }
+.v2-stack-card { position: absolute; bottom: -30px; width: 46%; aspect-ratio: 9 / 16; margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8); transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.v2-stack-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v2-stack-card b { position: absolute; top: 8px; right: 8px; font: 600 12px/1 "Geist Mono", monospace; background: rgba(9, 9, 11, 0.8); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; padding: 5px 7px; color: #4ade80; }
+.v2-stack-card span { position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
+.v2-stack-card:nth-child(1) { left: 0; transform: rotate(-8deg); }
+.v2-stack-card:nth-child(2) { left: 27%; z-index: 2; bottom: -14px; }
+.v2-stack-card:nth-child(3) { left: 54%; transform: rotate(8deg); }
+.v2-feat:hover .v2-stack-card:nth-child(1) { transform: rotate(-12deg) translateX(-8px); }
+.v2-feat:hover .v2-stack-card:nth-child(3) { transform: rotate(12deg) translateX(8px); }
+@media (max-width: 900px) { .v2-feat, .v2-f-wide, .v2-f-narrow { grid-column: span 12; min-height: 0; } }
+
+.v2-video { border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px; background: rgba(255, 255, 255, 0.03); box-shadow: 0 50px 140px -50px rgba(255, 79, 94, 0.45); }
+.v2-video video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; }
+
+.v2-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.v2-step { padding: 22px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; background: #0f0f12; display: flex; flex-direction: column; gap: 10px; }
+.v2-step-n { font: 900 34px/1 "Doto", "Geist Mono", monospace; color: #ff6b6b; display: flex; align-items: center; gap: 12px; }
+.v2-step-n::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255, 79, 94, 0.5), transparent); }
+.v2-step h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin-top: 8px; }
+.v2-step p { margin: 0; color: #a1a1aa; font-size: 14px; line-height: 1.55; }
+@media (max-width: 1000px) { .v2-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .v2-steps { grid-template-columns: minmax(0, 1fr); } }
+
+.v2-table { max-width: 900px; margin: 0 auto; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; overflow: hidden; background: #0d0d10; }
+.v2-tr { display: grid; grid-template-columns: 1fr 1.1fr 1.3fr; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.v2-tr:last-child { border-bottom: 0; }
+.v2-tr span { padding: 16px 20px; font-size: 15px; }
+.v2-th span { font: 500 10px/1 "Geist Mono", monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #71717a; padding-block: 14px; }
+.v2-before { color: #71717a; }
+.v2-before::before { content: "– "; }
+.v2-after { color: #f4f4f6; }
+.v2-after::before { content: "✓ "; color: #4ade80; font-weight: 700; }
+@media (max-width: 700px) { .v2-tr { grid-template-columns: 1fr; } .v2-tr span { padding: 6px 16px; } .v2-tr span:first-child { padding-top: 14px; font-weight: 600; } .v2-tr span:last-child { padding-bottom: 14px; } .v2-th { display: none; } }
+
+.v2-proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.v2-proof-card { margin: 0; padding: 28px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; background: #0f0f12; }
+.v2-proof-n { display: block; font: 900 clamp(56px, 7vw, 92px)/0.9 "Doto", "Geist Mono", monospace; background: linear-gradient(100deg, #ff4f5e, #ff8a4c 60%, #ffc6b5); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 18px; }
+.v2-proof-card figcaption { color: #d4d4d8; font-size: 15px; line-height: 1.55; }
+.v2-proof-card a { display: block; margin-top: 10px; color: #71717a; font-size: 13px; text-underline-offset: 3px; }
+.v2-promise { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.v2-promise li { padding: 22px 26px; border-radius: 16px; border: 1px dashed rgba(255, 255, 255, 0.12); }
+.v2-promise h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.v2-promise p { margin: 0; color: #a1a1aa; font-size: 14px; }
+@media (max-width: 860px) { .v2-proof, .v2-promise { grid-template-columns: minmax(0, 1fr); } }
+
+.v2-faq { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.v2-faq-side { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 100px; }
+.v2-faq-card { margin-top: 14px; padding: 22px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; background: #0f0f12; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.v2-faq-card h3 { font-size: 17px; font-weight: 600; }
+.v2-faq-card p { margin: 0 0 8px; color: #a1a1aa; font-size: 14px; }
+.v2-faq-list { display: flex; flex-direction: column; gap: 10px; }
+.v2-qa { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; background: #0f0f12; transition: border-color 0.3s, background 0.3s; interpolate-size: allow-keywords; }
+.v2-qa[open] { border-color: rgba(255, 79, 94, 0.35); background: #121216; }
+.v2-qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; font-weight: 500; font-size: 16px; }
+.v2-qa summary::-webkit-details-marker { display: none; }
+.v2-qa summary span { position: relative; width: 14px; height: 14px; flex: none; }
+.v2-qa summary span::before, .v2-qa summary span::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1.5px; background: #a1a1aa; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.v2-qa summary span::after { transform: rotate(90deg); }
+.v2-qa[open] summary span::after { transform: rotate(0deg); }
+.v2-qa p { margin: 0; padding: 0 20px 18px; color: #a1a1aa; font-size: 15px; line-height: 1.6; }
+.v2-qa::details-content { block-size: 0; overflow: hidden; transition: block-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), content-visibility 0.35s allow-discrete; }
+.v2-qa[open]::details-content { block-size: auto; }
+@media (max-width: 860px) { .v2-faq { grid-template-columns: minmax(0, 1fr); } .v2-faq-side { position: static; } }
+
+.v2-final { position: relative; isolation: isolate; text-align: center; padding: clamp(100px, 14vw, 180px) max(4vw, 16px) clamp(80px, 10vw, 130px); margin-top: clamp(60px, 8vw, 110px); overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.v2-final-glow { position: absolute; z-index: -1; left: 50%; bottom: -40%; width: 80vw; height: 90%; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255, 79, 94, 0.35), rgba(255, 138, 76, 0.12) 50%, transparent); filter: blur(40px); }
+.v2-final-t { font-size: clamp(44px, 7.6vw, 104px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 600; }
+.v2-final .v2-ctas { margin-top: 8px; }
+
+.v2-foot { border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 44px max(4vw, 16px) 36px; }
+.v2-foot-in { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+.v2-foot-brand p { color: #71717a; font-size: 14px; max-width: 36ch; margin: 14px 0 0; }
+.v2-foot-col { display: flex; flex-direction: column; gap: 10px; }
+.v2-foot-col span { font: 500 10px/1 "Geist Mono", monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #71717a; margin-bottom: 4px; }
+.v2-foot-col a { color: #d4d4d8; text-decoration: none; font-size: 14px; }
+.v2-foot-col a:hover { color: #fff; }
+.v2-fine { max-width: 1200px; margin: 32px auto 0; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.06); color: #52525b; font-size: 12px; }
+@media (max-width: 760px) { .v2-foot-in { grid-template-columns: 1fr 1fr; } .v2-foot-brand { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .v2-beam, .v2-wave-head, .v2-marquee-track { animation: none; } }

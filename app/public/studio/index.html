@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOOKLOOP Studio</title>
+<meta name="description" content="HOOKLOOP Studio maps every section of a song, cuts short vertical videos on each section's beats next to clips of the official video, syncs lyrics to the voice, lets the room vote from their phones and breeds a second generation from the winner.">
+<link rel="icon" href="/favicon-hookloop.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700&family=Geist+Mono:wght@400;500;600&family=Doto:wght@700;900&display=swap">
+<link rel="stylesheet" href="/assets/hl-ui.css">
+<script src="sphere.js" defer></script>
+<style>
+:root{color-scheme:dark;--bg:#09090b;--panel:#111114;--panel2:#18181d;--ink:#f4f4f6;--mute:#a1a1aa;--line:#26262c;--acc:#ff4f5e;--acc2:#ffc6b5;--ok:#4ade80;--r:16px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;background:var(--panel2);font-weight:600}
+button:focus-visible,a:focus-visible,label:focus-within,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+button.go{background:var(--acc);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button[disabled]{opacity:.45;cursor:default}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* v2 theme layer */
+h1,h2,h3{letter-spacing:-.028em}
+.eyebrow{display:inline-flex!important;align-items:center;gap:8px;font:500 11px/1 var(--hl-mono)!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--hl-mute)!important}
+.eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--hl-acc);box-shadow:0 0 10px var(--hl-acc)}
+.btn{background:var(--hl-grad);box-shadow:0 10px 30px -12px rgba(255,79,94,.8);transition:transform .2s var(--hl-ease),box-shadow .3s}
+.btn:hover{box-shadow:0 14px 36px -10px rgba(255,79,94,.95)}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--hl-line2);box-shadow:none}
+.lede{color:var(--hl-mute)}
+h1,h2,h3{font-family:var(--hl-display)!important;font-weight:600!important}
+.stepsbar{background:rgba(9,9,11,.7)!important;border-bottom:1px solid var(--hl-line)!important}
+.pill{border-color:var(--hl-line2)!important}
+button.go{background:var(--hl-grad)!important;box-shadow:0 10px 30px -12px rgba(255,79,94,.8)}
+@media(max-width:760px){.stepsbar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;padding:8px 12px!important;scrollbar-width:none}.stepsbar::-webkit-scrollbar{display:none}.stepsbar nav.steps{flex-wrap:nowrap;flex:none;gap:2px}.stepsbar nav.steps a{white-space:nowrap;padding:6px 10px;min-height:36px;font-size:14px}.stepsbar .pill,.stepsbar .beat{display:none}.view{scroll-margin-top:120px}}
+</style>
+</head>
+<body class="hl-ui" id="top">
+<header class="hl-nav">
+  <div class="hl-nav-in">
+    <a class="hl-brand" href="/" aria-label="HOOKLOOP home"><i></i>HOOKLOOP</a>
+    <nav class="hl-links" aria-label="Product">
+      <a href="/studio/">Studio</a>
+      <a href="/swipe/">Swipe</a>
+      <a href="/clips/">Clip finder</a>
+      <a href="/learn/">How it learns</a>
+      <a href="/post/">Post</a>
+    </nav>
+    <div class="hl-cta">
+      <a class="hl-btn hl-btn-ghost" href="/#demo">Watch demo</a>
+      <a class="hl-btn hl-btn-light" href="/studio/">Launch studio</a>
+      <button class="hl-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="hl-sheet"><span></span><span></span></button>
+    </div>
+  </div>
+  <nav class="hl-sheet" id="hl-sheet" aria-label="Menu" hidden>
+    <a href="/">Home</a><a href="/studio/">Studio</a><a href="/swipe/">Swipe</a><a href="/clips/">Clip finder</a><a href="/learn/">How it learns</a><a href="/post/">Post</a><a href="/#demo">Watch the demo</a>
+  </nav>
+</header>
+
+<style>
+.bar{position:sticky;top:64px;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{font-family:'Inter Tight',Inter,sans-serif;font-weight:700;font-size:20px;letter-spacing:.02em;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.logo i{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
+.logo i.pulse{animation:pl .25s ease-out}
+@keyframes pl{from{transform:scale(1.6)}to{transform:scale(1)}}
+nav.steps{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+nav.steps a{color:var(--mute);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+nav.steps a b{font-family:'Inter Tight',Inter,sans-serif;font-size:12px;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:var(--panel2);color:var(--ink)}
+nav.steps a[aria-current=page]{color:var(--ink);background:var(--panel)}
+nav.steps a[aria-current=page] b{background:var(--acc);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;background:transparent;min-height:40px;color:var(--ink);text-decoration:none}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.livebar{background:var(--acc);color:#fff;font-weight:600;font-size:14px;padding:8px max(3vw,16px)}
+</style>
+<div class="bar stepsbar">
+  <span class="logo beat" aria-hidden="true"><i id="beatlight"></i></span>
+  <nav class="steps" aria-label="Studio steps">
+    <a href="#song"><b>1</b>Song</a>
+    <a href="#radar"><b>2</b>Hook radar</a>
+    <a href="#wall"><b>3</b>Variants</a>
+    <a href="#loop"><b>4</b>Loop</a>
+    <a href="#campaign"><b>5</b>Campaign</a>
+  </nav>
+  <a class="pill" href="/swipe/" style="text-decoration:none">Swipe 20</a>
+  <a class="pill" href="/clips/" style="text-decoration:none">Clip finder</a>
+  <button class="pill" id="consentBtn" type="button">Consent on file · AI labelled</button>
+</div>
+<div class="livebar" id="livebar" hidden>Live mode: your song, analysed and edited in this browser. Nothing was uploaded.</div>
+
+<main id="main">
+<p id="boot" class="muted" style="padding:40px max(3vw,16px)">Loading the campaign…</p>
+
+<style>
+.view{padding:clamp(20px,3vw,44px) max(3vw,16px) 120px;max-width:1320px;margin:0 auto;scroll-margin-top:150px}
+.song{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.song{grid-template-columns:minmax(0,1fr)}}
+.cover{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:var(--panel)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%}
+.kicker{color:var(--acc);font-weight:700;font-size:15px;margin:0 0 10px}
+.song h1{font-size:clamp(34px,5vw,56px)}
+.song .by{font-size:20px;margin:12px 0 22px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}
+.chips li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.chips li b{display:block;font-family:'Inter Tight',Inter,sans-serif;font-size:20px;font-weight:600}
+.consent{background:var(--panel);border-radius:var(--r);padding:18px 20px;margin:0 0 24px;display:grid;gap:10px}
+.consent div{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.consent div::before{content:"✓";color:var(--ok);font-weight:700}
+.own{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px dashed var(--acc2);cursor:pointer;font-weight:600}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.own p{margin:8px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<section id="song" class="view" hidden>
+  <div class="song">
+    <div class="cover"><img id="coverImg" alt=""><canvas id="miniWave" aria-hidden="true"></canvas></div>
+    <div>
+      <p class="kicker">Today's release</p>
+      <h1 id="songTitle"></h1>
+      <p class="by" id="songArtist"></p>
+      <ul class="chips" id="songChips"></ul>
+      <div class="consent">
+        <div>Global Records artist and song, used inside the HACKSTAGE event</div>
+        <div>Every AI variant carries a visible “AI-generated” label for its whole length (EU AI Act, Art. 50)</div>
+        <div>Official video clips play through YouTube's own player, never downloaded or re-hosted</div>
+        <div>Nothing is posted until the artist or manager approves it</div>
+      </div>
+      <button class="go" id="findHook" type="button">Find the hook</button>
+      <div class="own">
+        <label class="filebtn">Analyse your own song<input type="file" id="fileIn" accept="audio/*"></label>
+        <p id="fileStatus">Drop in any track: the hook radar, the sections and a live, beat-cut wall run right here in the browser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head h2{font-size:clamp(26px,3.6vw,40px)}
+.head p{margin:8px 0 0;color:var(--mute);max-width:66ch}
+.radarbox{position:relative;background:var(--panel);border-radius:var(--r);padding:12px;margin-bottom:22px}
+#radarCanvas{width:100%;height:300px;display:block}
+#playhead{position:absolute;top:12px;bottom:12px;width:2px;background:var(--ink);left:12px;opacity:0;pointer-events:none}
+.hooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.hk{background:var(--panel);border:2px solid transparent;border-radius:var(--r);padding:18px;text-align:left;display:block;width:100%;min-height:auto;font-weight:400}
+.hk[aria-pressed=true]{border-color:var(--acc)}
+.hk h3{font-size:20px;display:flex;justify-content:space-between;gap:8px}
+.hk h3 span{color:var(--acc)}
+.hk .t{color:var(--mute);margin:6px 0 12px;font-size:14px}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.meter i{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:block}
+.meter i b{display:block;height:100%;background:var(--acc2);border-radius:4px}
+.why{background:var(--panel);border-radius:var(--r);padding:18px 20px;margin-top:18px}
+.why p{margin:10px 0 0;max-width:80ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<section id="radar" class="view" hidden>
+  <div class="head">
+    <div><h2 id="radarTitle">Hook radar</h2><p id="radarSub"></p></div>
+    <div class="row"><button class="go" id="playHook" type="button">Play hook</button><a href="#wall" class="pill">Make variants →</a></div>
+  </div>
+  <div class="radarbox"><canvas id="radarCanvas" role="img" aria-label="Song waveform with sections, vocals, beats, the three best hook windows and the sections the AI can cut"></canvas><div id="playhead"></div></div>
+  <div class="hooks" id="hookCards"></div>
+  <div class="why"><strong>Why this hook</strong><p id="whyText"></p></div>
+</section>
+
+<style>
+.secbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;color:var(--mute)}
+.chip b{font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:11px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip[aria-pressed=true] b{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.grid.wide{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1100px){.grid.wide{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.grid,.grid.wide{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ph{position:relative;margin:0;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;cursor:pointer;outline:3px solid transparent;transition:outline-color .08s}
+.ph>video.pre{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph.live>video.pre{display:none}
+.ph:not(.live) .st,.ph:not(.live) .topl,.ph:not(.live) .lab.ai{display:none}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.78));font-size:12px;color:#fff;display:flex;justify-content:space-between;gap:6px;align-items:flex-end;z-index:4}
+.ph figcaption b{display:block;font-weight:600;line-height:1.2;font-size:13px}
+.ph figcaption small{display:block;color:var(--acc2);font-weight:600}
+.ph figcaption em{font-style:normal;font-weight:700}
+.ph .vt{position:absolute;top:8px;right:8px;background:var(--acc);color:#fff;font-family:'Inter Tight',Inter,sans-serif;font-weight:700;font-size:15px;min-width:34px;height:34px;padding:0 8px;border-radius:17px;display:grid;place-items:center;z-index:5}
+.grid.beat .ph{outline-color:color-mix(in srgb,var(--acc) 70%,transparent)}
+.ph.lead{outline-color:var(--ok)!important}
+.ph.hear{outline-color:var(--acc2)}
+.formats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:12px}
+.fm{background:var(--panel);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;font-size:14px}
+.fm span:first-child{font-family:'Inter Tight',Inter,sans-serif;font-weight:700;color:var(--acc)}
+.fm b{display:block;font-size:15px}
+.fm small{display:block;color:var(--acc2);font-weight:600;margin-top:4px}
+.fm em{font-style:normal;font-family:'Inter Tight',Inter,sans-serif;font-weight:600}
+.ed .st{position:absolute;inset:0}
+.ed video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.ed video.on{opacity:1}
+.ed.flip .st{transform:scaleX(-1)}
+.ed.punch .st,.ph.punch .ytw{animation:punch .28s ease-out}
+.ed.flip.punch .st{animation:punchf .28s ease-out}
+@keyframes punch{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes punchf{from{transform:scaleX(-1) scale(1.14)}to{transform:scaleX(-1) scale(1)}}
+.lab{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;white-space:nowrap;z-index:3}
+.lab.off{background:var(--acc)}
+.topl{position:absolute;left:7%;right:7%;top:10%;text-align:center;z-index:2;font-weight:800;font-size:clamp(9px,1vw,13px);line-height:1.2;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:3px 5px}
+.lyr{position:absolute;left:5%;right:5%;bottom:21%;text-align:center;z-index:3;font-weight:800;font-size:clamp(11px,1.25vw,16px);line-height:1.2;color:#fff;text-shadow:0 2px 3px #000,0 0 2px #000;pointer-events:none}
+.lyr .w.on{color:var(--acc)}
+.ytw{position:absolute;inset:0;overflow:hidden;background:#000}
+.ytw iframe{position:absolute;top:0;left:50%;height:100%;width:316%;transform:translateX(-50%);border:0;pointer-events:none}
+.ytw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+<section id="wall" class="view vhead" hidden>
+  <div class="head">
+    <div><h2 id="wallTitle">Every part of the song, cut on the beat</h2><p id="wallSub"></p></div>
+    <div class="row"><button class="ghost" id="lyricsBtn" type="button">Lyrics</button><button class="go" id="playWall" type="button">Play the wall</button><a href="#loop" class="pill">Vote →</a></div>
+  </div>
+</section>
+
+<style>
+.view.vhead{padding-bottom:0}
+.view.stage{padding-top:0}
+#loopSide{display:none}
+.stage.loopmode .stagewrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage.loopmode #loopSide{display:block}
+.stage.loopmode #wallMore{display:none}
+@media(max-width:900px){.stage.loopmode .stagewrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.card h3{font-size:18px;margin-bottom:10px}
+.qrbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+#qr{background:#fff;border-radius:12px;padding:8px;width:150px;height:150px;display:grid;place-items:center}
+#qr svg{width:100%;height:100%}
+.qrbox p{margin:4px 0;font-size:14px}
+.qrbox b{font-family:'Inter Tight',Inter,sans-serif;font-size:28px;color:var(--acc)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 3em minmax(60px,1.2fr) 3em;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.srow.head2{border:0;color:var(--mute);font-size:13px}
+.srow i{height:10px;border-radius:5px;background:var(--line);display:block;overflow:hidden}
+.srow i b{display:block;height:100%;background:var(--acc)}
+.srow.top{font-weight:700}
+.strat{margin-top:16px;background:var(--panel2);border-radius:14px;padding:14px 16px;font-size:15px}
+.gen2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:520px;margin-top:16px}
+.g2{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000}
+.recipe{position:absolute;left:0;right:0;bottom:0;padding:18px 7px 7px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-size:11px;line-height:1.3;z-index:4}
+.recipe b{display:block;font-size:12px}
+</style>
+<section id="loop" class="view vhead" hidden>
+  <div class="head">
+    <div><h2>Let the room pick, then breed Gen 2</h2><p>Phones vote live by QR; you can also tap a tile or press 1 to 9 for hands in the room. Votes and the fit score pick the winner, then Gen 2 re-edits it on the beat, live, including on another part of the song.</p></div>
+    <div class="row"><button class="ghost" id="resetVotes" type="button">New round</button><button class="go" id="runGen2" type="button">Run Gen 2</button></div>
+  </div>
+</section>
+<div id="stage" class="view stage" hidden>
+  <div class="stagewrap">
+    <div id="wallSlot"></div>
+    <aside id="loopSide">
+      <div class="card"><div class="qrbox"><div id="qr" aria-label="QR code to vote"></div><div><h3>Vote from your phone</h3><p>Scan, tap the video you would post.</p><p><b id="phoneVotes">0</b> phone votes this round</p><p class="muted" id="voteUrl"></p></div></div></div>
+      <div class="card"><h3>Signals</h3><div id="signals"></div><div class="strat" id="strat" hidden></div></div>
+      <div class="row" id="gen2Ctl" hidden><button class="go" id="playGen2" type="button">Play Gen 2 with sound</button></div>
+      <div class="gen2" id="gen2"></div>
+    </aside>
+  </div>
+  <div id="wallMore"><h3 style="font-size:18px;margin-top:26px">What the AI cut, and where</h3><div class="formats" id="formats"></div></div>
+</div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+.kpi{background:var(--panel);border-radius:var(--r);padding:18px 20px}
+.kpi b{display:block;font-family:'Inter Tight',Inter,sans-serif;font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.1;margin:6px 0}
+.kpi span{color:var(--mute);font-size:14px}
+.calw{overflow-x:auto;padding-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(14,minmax(76px,1fr));gap:6px;min-width:1000px}
+.day{background:var(--panel);border-radius:12px;padding:8px;font-size:12px;min-height:170px;display:flex;flex-direction:column;gap:6px}
+.day h4{margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:13px}
+.day img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px}
+.day .tag{border-radius:6px;padding:4px 6px;font-weight:600;line-height:1.25}
+.t-g1{background:color-mix(in srgb,var(--acc2) 22%,transparent)}
+.t-g2{background:color-mix(in srgb,var(--acc) 28%,transparent)}
+.t-m{background:var(--panel2);color:var(--mute)}
+.t-g3{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+.src{margin-top:28px;font-size:13px;color:var(--mute)}
+.src a{color:var(--acc2)}
+</style>
+<section id="campaign" class="view" hidden>
+  <div class="head">
+    <div><h2>Two weeks, three generations, one sound</h2><p>Each generation is cut from what the last one learned. The number to watch is how many other people use the sound, the same way the label's marketing team already judges a campaign.</p></div>
+    <div class="row"><button class="go" id="copyPlan" type="button">Copy campaign plan</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="calw"><div class="cal" id="cal"></div></div>
+  <p class="src" id="sources"></p>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:22px;background:var(--panel);color:var(--ink);padding:0;max-width:min(920px,94vw);width:100%}
+dialog::backdrop{background:rgba(8,4,12,.7)}
+.dlg{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;padding:22px}
+@media(max-width:700px){.dlg{grid-template-columns:minmax(0,1fr)}}
+.dlgmedia{position:relative;width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000}
+.dlgmedia video,.dlgmedia iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.dlg h3{font-size:24px;margin-bottom:8px}
+.dlg p{margin:8px 0}
+.x{position:absolute;top:10px;right:10px;width:44px;padding:0}
+.lyrbox{padding:24px;display:grid;gap:12px}
+.lyrbox select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;margin-left:8px}
+.lyrbox textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;line-height:1.5;resize:vertical}
+.lyrbox p{margin:0}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:14px}
+</style>
+<dialog id="dlg"><div class="dlg"><div class="dlgmedia" id="dlgMedia"><video id="dlgVid" controls playsinline></video></div><div><h3 id="dlgTitle"></h3><p class="muted" id="dlgWhy"></p><p id="dlgSec"></p><p><b>Creator brief:</b> <span id="dlgBrief"></span></p><div class="row" style="margin-top:14px"><button class="go" id="approveBtn" type="button">Approve for posting</button></div><div class="row" id="ytSync" hidden style="margin-top:14px"><span class="muted">Official video sync</span><button class="ghost" type="button" data-nudge="-0.1">−0.1 s</button><button class="ghost" type="button" data-nudge="0.1">+0.1 s</button><span id="ytOffTxt"></span></div></div></div><button class="x ghost" id="dlgClose" type="button" aria-label="Close">✕</button></dialog>
+
+<dialog id="consentDlg"><div style="padding:26px;max-width:640px"><h3 style="font-size:22px;margin-bottom:12px">Consent and labelling</h3>
+<p>Song: a Global Records release, used inside the HACKSTAGE event. The AI clips show original AI-generated scenes, not the artist's likeness.</p>
+<p>Every frame of every AI variant carries “AI-generated”. The EU AI Act (Art. 50) asks for AI-generated video to be disclosed; a permanent label covers it from start to end.</p>
+<p>Official video clips play through YouTube's own player. Nothing is downloaded or re-hosted. Lyrics you paste stay in this browser.</p>
+<p>Phone votes are anonymous: a random device id and the chosen variant, nothing else.</p>
+<p>Nothing is posted until the artist or manager presses “Approve for posting”: <b id="approvedCount">0</b> approved.</p>
+<button class="go" id="consentClose" type="button">Close</button></div></dialog>
+
+<dialog id="lyrDlg"><div class="lyrbox">
+  <h3 style="font-size:22px">Lyrics, synced to her voice</h3>
+  <p class="muted">Paste the official lines for one part of the song, or a timed LRC file for the whole song. The studio places every word on the sung syllables it found in the vocal track. Lyrics stay in this browser.</p>
+  <div class="row"><label>Part<select id="lyrSec"></select></label><label class="chk"><input type="checkbox" id="lyrAll" checked> Use for every repeat of this part</label></div>
+  <textarea id="lyrTxt" rows="8" placeholder="One sung line per row"></textarea>
+  <p class="muted" id="lyrInfo"></p>
+  <div class="row"><button class="go" id="lyrSync" type="button">Sync lyrics</button><button class="ghost" id="lyrClear" type="button">Clear all</button><button class="ghost" id="lyrClose" type="button">Close</button></div>
+</div></dialog>
+
+<audio id="au" preload="auto"></audio>
+<script src="qrcode.js"></script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const span = (a, b) => `${mmss(a)} to ${mmss(b)}`;
+const GR = {neutral:'contrast(1.05) saturate(1.05)', warm:'contrast(1.08) saturate(1.15) sepia(.12)', cool:'contrast(1.06) saturate(.95) hue-rotate(-10deg)', mono:'grayscale(1) contrast(1.25)', punch:'contrast(1.22) saturate(1.3)', dream:'contrast(.95) saturate(.9) brightness(1.04)'};
+const au = $('#au');
+let D = null;
+/* Media is fetched whole and played from blob URLs: seeking and looping then work in every browser, Safari included, even when the host ignores byte ranges. */
+const blobs = new Map(), ready = {};
+function blobURL(path) {
+  if (!blobs.has(path)) blobs.set(path, fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => (ready[path] = URL.createObjectURL(b))));
+  return blobs.get(path);
+}
+function setSrc(el, path, play) {
+  el.dataset.want = path;
+  const use = u => { if (el.dataset.want !== path) return; el.src = u; if (play && play()) el.play().catch(() => {}); };
+  blobURL(path).then(use, () => use(path));
+}
+const S = {view: 'song', hook: 0, sec: 'ai', sound: false, votes: [], remote: [], approved: new Set(), playing: null, gen2: null, gen2Eds: [], T: [], t0: performance.now(), lastBeat: -1, live: false, liveUrl: null, code: null, lyr: [], hear: null};
+
+/* ---------------- sections and the AI's section pick (same table as the render engine) ---------------- */
+const PROFILES = [
+  {energy: 1.0, vocal: 0.6, kinds: {chorus: 1.0, drop: 0.7}},
+  {energy: 0.45, vocal: 0.5, kinds: {verse: 1.0, intro: 0.5}},
+  {energy: 0.75, vocal: 1.0, kinds: {chorus: 1.0, verse: 0.5}},
+  {energy: 0.9, vocal: 0.3, kinds: {drop: 1.0, chorus: 0.4}},
+  {energy: 0.25, vocal: 0.3, kinds: {intro: 1.0, bridge: 0.8}},
+  {energy: 0.95, vocal: 1.0, kinds: {chorus: 1.0}},
+  {energy: 0.5, vocal: 0.6, kinds: {verse: 0.9, intro: 0.7, bridge: 0.6}},
+  {energy: 0.3, vocal: 0.7, kinds: {bridge: 1.0, verse: 0.5}},
+  {energy: 0.7, vocal: 1.0, kinds: {chorus: 0.9, verse: 0.8}}];
+const fitOf = (p, w) => 0.5 * (p.kinds[w.kind] || 0) + 0.3 * (1 - Math.abs(p.energy - w.energy)) + 0.2 * (1 - Math.abs(p.vocal - w.vocal));
+const fitNum = (p, w) => Math.round(55 + 40 * fitOf(p, w));
+function windowsOf(a) {
+  const dbs = a.downbeats, bar = a.bar_seconds, dur = a.duration, secs = a.sections;
+  const nb = [6, 4, 8].find(k => k * bar >= 10 && k * bar <= 16.5) || 6;
+  const mk = (id, name, kind, t) => { let i0 = 0; dbs.forEach((d, i) => { if (Math.abs(d - t) < Math.abs(dbs[i0] - t)) i0 = i; }); const s = dbs[i0], e = i0 + nb < dbs.length ? dbs[i0 + nb] : Math.min(dur, s + nb * bar); return {id, name, kind, start: +s.toFixed(3), end: +e.toFixed(3), bars: nb}; };
+  const ch = secs.filter(s => s.name === 'Chorus'), ve = secs.filter(s => s.name === 'Verse'), br = secs.filter(s => s.name === 'Bridge');
+  const W = [mk('intro', 'Intro', 'intro', dbs[0])];
+  if (ve[0]) W.push(mk('verse1', 'Verse 1', 'verse', ve[0].start));
+  if (ch[0]) { W.push(mk('drop', 'Drop', 'drop', ch[0].start - 4 * bar)); W.push(mk('chorus1', 'Chorus', 'chorus', ch[0].start)); const v2 = ve.find(s => s.start > ch[0].start); if (v2) W.push(mk('verse2', 'Verse 2', 'verse', v2.start)); }
+  if (ch[1]) W.push(mk('chorus2', 'Chorus 2', 'chorus', ch[1].start));
+  if (br[0]) W.push(mk('bridge', 'Bridge', 'bridge', br[0].start));
+  if (ch.length > 2) W.push(mk('final', 'Final chorus', 'chorus', ch[ch.length - 1].start));
+  const seen = new Set();
+  const out = W.sort((x, y) => x.start - y.start).filter(w => !seen.has(w.start) && seen.add(w.start));
+  const wv = a.wave, n = wv.length, en = out.map(w => { const i0 = Math.floor(w.start / dur * n), i1 = Math.max(i0 + 1, Math.floor(w.end / dur * n)); let s = 0; for (let i = i0; i < i1; i++) s += wv[i]; return s / (i1 - i0); });
+  const lo = Math.min(...en), hi = Math.max(...en);
+  out.forEach((w, i) => { w.energy = +((en[i] - lo) / (hi - lo + 1e-9)).toFixed(3); w.vocal = 0.5; });
+  return out;
+}
+function assignOf(W) {
+  const pairs = []; PROFILES.forEach((p, f) => W.forEach((w, k) => pairs.push([fitOf(p, w), f, k])));
+  pairs.sort((x, y) => y[0] - x[0]);
+  const pick = {}, used = {};
+  for (const cap of [1, 2]) for (const [, f, k] of pairs) { if (f in pick || (used[k] || 0) >= cap) continue; pick[f] = k; used[k] = (used[k] || 0) + 1; }
+  return pick;
+}
+const winById = id => D.windows.find(w => w.id === id);
+const hookOf = i => D.analysis.hooks[i ?? 0];
+const beatCache = new Map();
+function beatsOf(h) {
+  let c = beatCache.get(h); if (c) return c;
+  const b = D.analysis.beats.filter(x => x >= h.start - 1e-3 && x < h.end - 0.05).map(x => x - h.start);
+  const downs = new Set(D.analysis.downbeats.filter(x => x >= h.start - 1e-3 && x < h.end).map(x => (x - h.start).toFixed(2)));
+  c = {b, downs}; beatCache.set(h, c); return c;
+}
+const beatAt = (h, t) => { const b = beatsOf(h).b; let bi = -1; for (let k = 0; k < b.length; k++) { if (b[k] <= t) bi = k; else break; } return bi; };
+const isDown = (h, bi) => bi >= 0 && beatsOf(h).downs.has(beatsOf(h).b[bi].toFixed(2));
+const ytThumb = () => `https://i.ytimg.com/vi/${D.official.yt}/mqdefault.jpg`;
+const stillOf = t => t.type === 'yt' ? ytThumb() : t.v.still;
+
+/* ---------------- lyrics: aligned to the vocal phrases found in the vocal stem ---------------- */
+const LKEY = () => 'hl_lyr_' + (D.song.title || 'song');
+function syl(w) { const m = w.toLowerCase().replace(/[^a-zà-ÿ']/g, '').match(/[aeiouyà-ÿ]+/g); return Math.max(1, m ? m.length : 1); }
+function timeLine(line, p) {
+  const words = line.split(/\s+/).filter(Boolean); if (!words.length) return null;
+  const sy = words.map(syl), tot = sy.reduce((a, b) => a + b, 0), on = p.on && p.on.length >= tot * 0.6 ? p.on : null;
+  let acc = 0;
+  const W = words.map((w, i) => { const frac = acc / tot; acc += sy[i]; return {w, t: on ? on[Math.min(on.length - 1, Math.round(frac * on.length))] : p.s + frac * (p.e - p.s)}; });
+  for (let i = 1; i < W.length; i++) W[i].t = Math.max(W[i].t, W[i - 1].t + 0.08);
+  return {s: Math.min(p.s, W[0].t), e: Math.max(p.e, W[W.length - 1].t + 0.3), words: W};
+}
+function alignPart(lines, sec) {
+  let P = D.vocals.phrases.filter(p => p.e > sec.start + 0.1 && p.s < sec.end - 0.1).map(p => ({s: Math.max(p.s, sec.start), e: Math.min(p.e, sec.end), on: p.on.filter(t => t >= sec.start - 0.05 && t < sec.end)}));
+  if (!P.length || !lines.length) return [];
+  while (P.length > lines.length) { let bi = 0, bg = 1e9; for (let i = 0; i < P.length - 1; i++) { const g = P[i + 1].s - P[i].e; if (g < bg) { bg = g; bi = i; } } P.splice(bi, 2, {s: P[bi].s, e: P[bi + 1].e, on: P[bi].on.concat(P[bi + 1].on)}); }
+  while (P.length < lines.length) { let bi = 0; P.forEach((p, i) => { if (p.e - p.s > P[bi].e - P[bi].s) bi = i; }); const p = P[bi], k = p.on.length > 2 ? p.on[Math.floor(p.on.length / 2)] : (p.s + p.e) / 2; P.splice(bi, 1, {s: p.s, e: k, on: p.on.filter(t => t < k)}, {s: k, e: p.e, on: [k].concat(p.on.filter(t => t > k))}); }
+  return lines.map((l, i) => timeLine(l, P[i])).filter(Boolean);
+}
+function parseLRC(txt) {
+  const out = []; txt.split(/\r?\n/).forEach(l => { const ts = [...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)], text = l.replace(/\[[^\]]*\]/g, '').trim(); ts.forEach(m => out.push({t: +m[1] * 60 + +m[2], text})); });
+  return out.filter(x => x.text).sort((a, b) => a.t - b.t);
+}
+function loadLyrSt() { try { return JSON.parse(localStorage.getItem(LKEY()) || '{}') || {}; } catch (e) { return {}; } }
+function saveLyrSt() { try { localStorage.setItem(LKEY(), JSON.stringify(S.lyrSt)); } catch (e) {} }
+function buildLyrics() {
+  S.lyr = []; if (!D.vocals) return;
+  const st = S.lyrSt || {};
+  const secs = D.analysis.sections;
+  if (st.lrc) { const L = parseLRC(st.lrc), ons = D.vocals.phrases.flatMap(p => p.on); L.forEach((x, i) => { const e = Math.min(i + 1 < L.length ? L[i + 1].t : x.t + 6, x.t + 8); const tl = timeLine(x.text, {s: x.t, e: e - 0.1, on: ons.filter(t => t >= x.t - 0.05 && t < e)}); if (tl) S.lyr.push(tl); }); }
+  (st.parts || []).forEach(pt => { const base = secs[pt.sec]; if (!base) return; const lines = pt.text.split(/\r?\n/).map(s => s.trim()).filter(s => s && !/^\[.*\]$/.test(s)); const targets = pt.all ? secs.filter(s => s.name === base.name && s.label === base.label) : [base]; targets.forEach(sec => S.lyr.push(...alignPart(lines, sec))); });
+  S.lyr.sort((a, b) => a.s - b.s);
+}
+function lineAt(t) { let L = null; for (const x of S.lyr) { if (x.s - 0.05 <= t && t < x.e + 0.35) L = x; else if (x.s > t) break; } return L; }
+function setLyr(el, t, key) {
+  const L = lineAt(t); const lit = L ? L.words.filter(x => x.t <= t).length : -1; const k = L ? L.s + ':' + lit : '';
+  if (k !== key) el.innerHTML = L ? L.words.map((x, i) => `<span class="w${i < lit ? ' on' : ''}">${esc(x.w)}</span>`).join(' ') : '';
+  return k;
+}
+
+/* ---------------- song ---------------- */
+function renderSong() {
+  const s = D.song, a = D.analysis;
+  $('#songTitle').textContent = s.title;
+  $('#songArtist').textContent = [s.artist, s.label].filter(Boolean).join(' · ');
+  $('#coverImg').src = s.cover; $('#coverImg').alt = s.coverAlt || '';
+  const chorusN = a.sections.filter(x => x.name === 'Chorus').length;
+  const chips = [[mmss(a.duration), 'length'], [Math.round(a.bpm), 'BPM'], [a.sections.length, 'sections'], [chorusN, 'choruses']];
+  if (D.vocals) chips.push([D.vocals.phrases.length, 'sung phrases']);
+  $('#songChips').innerHTML = chips.map(([v, l]) => `<li><b>${esc(v)}</b>${esc(l)}</li>`).join('');
+  drawMini();
+}
+function drawMini() {
+  const c = $('#miniWave'), w = c.clientWidth, h = c.clientHeight; if (!w || !D) return;
+  const dpr = devicePixelRatio || 1; c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, 'rgba(20,12,27,0)'); grd.addColorStop(1, 'rgba(20,12,27,.85)');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  const wv = D.analysis.wave, n = wv.length, bw = w / n;
+  g.fillStyle = 'rgba(255,255,255,.85)';
+  for (let i = 0; i < n; i += 2) { const v = wv[i] * h * 0.5; g.fillRect(i * bw, h * 0.62 - v / 2, Math.max(1, bw * 1.4), v); }
+}
+
+/* ---------------- radar ---------------- */
+function whyText(h) {
+  const a = D.analysis, sec = a.sections.find(s => s.start <= h.start + .1 && s.end >= h.start + .1);
+  const strongest = [['loudness', h.loudness], ['repetition', h.repetition], ['rhythmic punch', h.punch]].sort((x, y) => y[1] - x[1]);
+  const choruses = a.sections.filter(s => s.name === 'Chorus').length;
+  return `This ${h.bars}-bar window starts on a bar line ${sec ? 'at the top of the ' + sec.name.toLowerCase() : ''} and scores highest on ${strongest[0][0]} (${Math.round(strongest[0][1])}) and ${strongest[1][0]} (${Math.round(strongest[1][1])}) out of every 10 to 16 second window in the song. ` +
+    `${choruses > 1 ? `The same section comes back ${choruses} times, so viewers who hear it again on streaming recognise it. ` : ''}` +
+    `Open the video on the first downbeat: at ${Math.round(a.bpm)} BPM a bar lasts ${(240 / a.bpm).toFixed(1)} seconds, so the first cut lands before the 2 second swipe decision. ` +
+    `The variants do not all use the hook: the AI also cuts the ${D.windows.filter(w => w.kind !== 'chorus').map(w => w.name.toLowerCase()).join(', ')}.`;
+}
+function renderRadar() {
+  const h = hookOf(S.hook), a = D.analysis;
+  $('#radarTitle').textContent = `The hook is ${span(h.start, h.end)}`;
+  const sec = a.sections.find(s => s.start <= h.start + .1 && s.end >= h.start + .1);
+  $('#radarSub').textContent = `${h.bars} bars at ${Math.round(a.bpm)} BPM, inside the ${sec?.name?.toLowerCase() || 'song'}. ${a.beats.length} beats, ${a.sections.length} sections${D.vocals ? `, ${D.vocals.phrases.length} sung phrases` : ''} and ${D.windows.length} cuttable parts detected.`;
+  $('#hookCards').innerHTML = a.hooks.map((k, i) => `<button class="hk" type="button" data-i="${i}" aria-pressed="${i === S.hook}">
+    <h3>#${i + 1} <span>${esc(Math.round(k.score))}</span></h3><div class="t">${span(k.start, k.end)} · ${esc(k.bars)} bars</div>
+    ${[['Loudness', k.loudness], ['Repetition', k.repetition], ['Punch', k.punch], ['In chorus', k.chorus]].map(([l, v]) => `<div class="meter"><span>${l}</span><i><b style="width:${Math.max(2, Math.min(100, +v))}%"></b></i><span>${Math.round(v)}</span></div>`).join('')}
+  </button>`).join('');
+  $('#whyText').textContent = whyText(h);
+  drawRadar();
+}
+function drawRadar() {
+  const c = $('#radarCanvas'), w = c.clientWidth, H = c.clientHeight; if (!w || !D) return;
+  const dpr = devicePixelRatio || 1; c.width = w * dpr; c.height = H * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const a = D.analysis, dur = a.duration, X = t => t / dur * w;
+  const css = getComputedStyle(document.documentElement), cv = n => css.getPropertyValue(n).trim();
+  const acc = cv('--acc'), acc2 = cv('--acc2'), mute = cv('--mute'), line = cv('--line'), ok = cv('--ok');
+  const top = 30, wh = H - 120, mid = top + wh / 2, hk = hookOf(S.hook);
+  a.sections.forEach((s, i) => {
+    g.fillStyle = s.name === 'Chorus' ? 'rgba(255,79,94,.16)' : (i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.06)');
+    g.fillRect(X(s.start), top, X(s.end) - X(s.start), wh);
+    g.fillStyle = s.name === 'Chorus' ? acc : mute; g.font = '600 12px Inter, sans-serif';
+    if (X(s.end) - X(s.start) > 44) g.fillText(s.name, X(s.start) + 6, top + 16);
+  });
+  const wv = a.wave, n = wv.length, bw = w / n;
+  for (let i = 0; i < n; i++) {
+    const t = i / n * dur, inHook = t >= hk.start && t <= hk.end;
+    g.fillStyle = inHook ? acc : 'rgba(247,243,255,.55)';
+    const v = Math.max(1, wv[i] * wh * 0.46); g.fillRect(i * bw, mid - v, Math.max(1, bw), v * 2);
+  }
+  if (D.vocals) { g.fillStyle = ok; D.vocals.phrases.forEach(p => g.fillRect(X(p.s), top + wh - 4, Math.max(1, X(p.e) - X(p.s)), 3)); }
+  const dset = new Set(a.downbeats.map(x => x.toFixed(2)));
+  a.beats.forEach(b => { const d = dset.has(b.toFixed(2)); g.fillStyle = d ? acc2 : line; g.fillRect(X(b), top + wh + 6, 1, d ? 10 : 5); });
+  a.hooks.forEach((k, i) => {
+    const x0 = X(k.start), x1 = X(k.end), y = 8;
+    g.strokeStyle = i === S.hook ? acc : mute; g.lineWidth = i === S.hook ? 3 : 1.5;
+    g.beginPath(); g.moveTo(x0, y + 10); g.lineTo(x0, y); g.lineTo(x1, y); g.lineTo(x1, y + 10); g.stroke();
+    g.fillStyle = i === S.hook ? acc : mute; g.font = '600 12px "Geist Mono", Inter, sans-serif'; g.fillText(`#${i + 1}`, x0 + 4, y + 14);
+  });
+  const wy = top + wh + 24;
+  D.windows.forEach((win, i) => {
+    const x0 = X(win.start), x1 = X(win.end), y = wy + (i % 2) * 22;
+    g.fillStyle = win.kind === 'chorus' ? 'rgba(255,79,94,.55)' : win.kind === 'drop' ? 'rgba(255,198,181,.55)' : 'rgba(179,167,198,.35)';
+    g.beginPath(); g.roundRect ? g.roundRect(x0, y, x1 - x0, 18, 6) : g.rect(x0, y, x1 - x0, 18); g.fill();
+    g.fillStyle = '#fff'; g.font = '600 11px Inter, sans-serif'; g.fillText(win.name, x0 + 6, y + 13);
+  });
+  g.fillStyle = mute; g.font = '12px Inter, sans-serif';
+  const step = dur > 150 ? 30 : 15;
+  for (let t = 0; t < dur; t += step) g.fillText(mmss(t), X(t) + 2, H - 4);
+}
+
+/* ---------------- live editors: cut raw clips on a section's beats in the browser ---------------- */
+function rawOf(i) { return D.variants[i].raw || D.variants[i].video; }
+function makeEditor(el, r, k, line, lyr) {
+  el.classList.add('ed');
+  const st = document.createElement('div'); st.className = 'st'; st.style.filter = GR[r.grade] || GR.neutral; el.prepend(st);
+  const vids = r.sources.map(src => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto'; setSrc(v, rawOf(src), () => v.isConnected && !v.closest('[hidden]')); st.append(v); return v; });
+  vids[0].classList.add('on');
+  const top = document.createElement('div'); top.className = 'topl'; top.textContent = line || ''; if (!line) top.hidden = true; el.append(top);
+  if (!lyr) { lyr = document.createElement('div'); lyr.className = 'lyr'; el.append(lyr); }
+  if (!$('.lab', el)) { const lab = document.createElement('span'); lab.className = 'lab ai'; lab.textContent = 'AI-generated'; el.append(lab); }
+  let active = 0, nCut = 0, last = -1, lkey = '';
+  return {win: r.win, vids,
+    tick(t) {
+      const bi = beatAt(this.win, t);
+      if (bi !== last) {
+        last = bi;
+        if (bi >= 0 && bi % r.cut_every === 0) {
+          nCut++; active = (active + 1) % vids.length;
+          const v = vids[active], d = v.duration || 5;
+          v.playbackRate = r.speed[nCut % r.speed.length];
+          try { v.currentTime = ((bi * 0.731 + k * 1.3) % Math.max(0.4, d - 1)); } catch (e) {}
+          v.play().catch(() => {});
+          vids.forEach((x, j) => x.classList.toggle('on', j === active));
+          el.classList.toggle('flip', nCut % 2 === 1);
+          if (isDown(this.win, bi) && r.zoom) { el.classList.remove('punch'); void el.offsetWidth; el.classList.add('punch'); }
+        }
+      }
+      lkey = setLyr(lyr, this.win.start + t, lkey);
+    },
+    pause() { vids.forEach(v => v.pause()); },
+    resume() { vids.forEach(v => v.play().catch(() => {})); }
+  };
+}
+
+/* ---------------- official video tiles: YouTube's own player, cropped vertical, synced ---------------- */
+let ytApi = null;
+function ytLoad() {
+  if (!ytApi) ytApi = new Promise(res => { window.onYouTubeIframeAPIReady = () => res(window.YT); const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => res(null); document.head.append(s); setTimeout(() => res(window.YT || null), 12000); });
+  return ytApi;
+}
+function ytOff() { try { const v = localStorage.getItem('hl_yt_off'); if (v !== null) return +v; } catch (e) {} return +(D.official?.offset || 0); }
+function mountYT(t) {
+  const box = document.createElement('div'); box.className = 'ytw'; box.innerHTML = `<img src="${esc(ytThumb())}" alt="">`;
+  const holder = document.createElement('div'); box.append(holder); t.f.prepend(box);
+  t.yt = {p: null, ok: false, lastSeek: 0, last: -1, lkey: ''};
+  ytLoad().then(YT => {
+    if (!YT || !YT.Player) return;
+    t.yt.p = new YT.Player(holder, {videoId: D.official.yt, host: 'https://www.youtube-nocookie.com',
+      playerVars: {autoplay: 1, mute: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1, rel: 0, start: Math.max(0, Math.floor(t.win.start + ytOff()))},
+      events: {onReady: e => { t.yt.ok = true; e.target.mute(); e.target.seekTo(t.cur.start + ytOff(), true); e.target.playVideo(); }}});
+  });
+}
+function ytTime(t) { try { return t.yt && t.yt.ok ? t.yt.p.getCurrentTime() : null; } catch (e) { return null; } }
+
+/* ---------------- wall: AI variants plus official clips ---------------- */
+function tilesOf() {
+  const T = D.variants.map((v, i) => ({type: 'ai', i, v, name: v.format, win: winById(v.win) || D.windows[0], speed: v.speed || 1}));
+  if (D.official && !S.live) D.official.tiles.forEach((o, j) => T.push({type: 'yt', j, o, name: o.label || 'Official video', win: winById(o.win) || D.windows[0], speed: 1}));
+  T.forEach(t => { t.cur = t.win; });
+  return T;
+}
+const tileFit = (t, w) => t.type === 'yt' ? fitNum(PROFILES[2], w) : (w === t.win && t.v.predicted ? t.v.predicted : fitNum(PROFILES[t.i % PROFILES.length], w));
+function buildGrid() {
+  const old = $('#wallbox');
+  if (old) S.T.forEach(t => { try { t.yt?.p?.destroy(); } catch (e) {} });
+  const box = document.createElement('div'); box.id = 'wallbox';
+  box.innerHTML = `<div class="secbar" id="secbar" role="group" aria-label="Song section"></div><div class="grid" id="grid"></div>`;
+  const grid = $('.grid', box);
+  S.T = tilesOf();
+  S.T.forEach((t, n) => {
+    const f = document.createElement('figure'); f.className = 'ph'; f.dataset.n = n; f.tabIndex = 0; f.setAttribute('aria-label', t.name);
+    t.f = f;
+    if (t.type === 'ai' && !S.live) { f.innerHTML = `<video class="pre" muted playsinline loop preload="auto" poster="${esc(t.v.still || '')}"></video>`; t.pre = f.firstChild; setSrc(t.pre, t.v.video, () => S.sec === 'ai' && (S.view === 'wall' || S.view === 'loop')); }
+    t.lyr = document.createElement('div'); t.lyr.className = 'lyr'; t.lkey = '';
+    f.append(t.lyr);
+    if (t.type === 'yt') { f.insertAdjacentHTML('beforeend', '<span class="lab off">Official video</span>'); mountYT(t); }
+    f.insertAdjacentHTML('beforeend', `<span class="vt" hidden>0</span><figcaption><span><b>${n + 1}. ${esc(t.name)}</b><small></small></span><em title="Fit score"></em></figcaption>`);
+    if (S.live) { f.classList.add('live'); ensureEditor(t); }
+    grid.append(f);
+  });
+  grid.addEventListener('click', e => { const f = e.target.closest('.ph'); if (f) tileClick(+f.dataset.n); });
+  grid.addEventListener('keydown', e => { if (e.key === 'Enter') { const f = e.target.closest('.ph'); if (f) tileClick(+f.dataset.n); } });
+  grid.addEventListener('mouseover', e => { const f = e.target.closest('.ph'); if (f) hear(+f.dataset.n); });
+  grid.addEventListener('mouseleave', () => hear(null));
+  grid.addEventListener('focusin', e => { const f = e.target.closest('.ph'); if (f) hear(+f.dataset.n); });
+  if (old) old.replaceWith(box); else $('#wallSlot').append(box);
+  if (S.view === 'wall') grid.classList.add('wide');
+  $('#secbar', box).addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setSec(b.dataset.sec); });
+  renderSecbar(); labelTiles();
+}
+function ensureEditor(t) {
+  if (t.ed || t.type !== 'ai') return t.ed;
+  const v = t.v;
+  t.ed = makeEditor(t.f, {sources: [t.i], cut_every: v.cut || 2, grade: v.grade, zoom: true, speed: (v.speed || 1) < 1 ? [0.85] : [1, 1.15, 0.9], win: t.cur}, t.i, v.onscreen, t.lyr);
+  return t.ed;
+}
+function renderSecbar() {
+  const chips = (S.live ? [] : [['ai', 'AI picks', '']]).concat(D.windows.map(w => [w.id, w.name, mmss(w.start)]));
+  $('#secbar').innerHTML = chips.map(([id, name, t]) => `<button class="chip" type="button" data-sec="${esc(id)}" aria-pressed="${S.sec === id}">${esc(name)}${t ? ` <b>${t}</b>` : ''}</button>`).join('');
+}
+function labelTiles() {
+  S.T.forEach(t => { $('small', t.f).textContent = `${t.cur.name} · ${mmss(t.cur.start)}`; $('em', t.f).textContent = tileFit(t, t.cur); });
+}
+function setSec(id) {
+  if (id === S.sec) return;
+  stopAll(); hear(null);
+  S.sec = id; S.t0 = performance.now();
+  const w = id === 'ai' ? null : winById(id);
+  S.T.forEach(t => {
+    t.cur = w || t.win;
+    if (t.type === 'ai') {
+      if (w) { ensureEditor(t).win = w; t.f.classList.add('live'); t.pre?.pause(); t.ed.resume(); }
+      else { t.f.classList.remove('live'); t.ed?.pause(); if (t.pre && (S.view === 'wall' || S.view === 'loop')) { t.pre.currentTime = 0; t.pre.play().catch(() => {}); } }
+    } else if (t.yt?.ok) { try { t.yt.p.seekTo(t.cur.start + ytOff(), true); t.yt.p.playVideo(); } catch (e) {} }
+  });
+  renderSecbar(); labelTiles(); renderFormats(); updateButtons();
+}
+function renderFormats() {
+  const w = S.sec === 'ai' ? null : winById(S.sec), no = S.T.filter(t => t.type === 'yt').length;
+  $('#wallTitle').textContent = w ? `All cuts on the ${w.name.toLowerCase()}, ${span(w.start, w.end)}` : 'Every part of the song, cut on the beat';
+  $('#wallSub').textContent = w
+    ? `Every tile is re-cut live on this section's ${beatsOf(w).b.length} beats: punch-in on each downbeat, the format's text on top and lyrics on the voice when you add them. Press Play the wall to hear it.`
+    : `The AI cut ${S.T.length - no} trend formats, each from the part of the song that suits it${no ? `, next to ${no} clips of the official video` : ''}. Turn on Sound on hover to audition any tile, pick a section above to re-cut them all, or open a tile for its creator brief.`;
+  $('#formats').innerHTML = S.T.map((t, n) => `<div class="fm"><span>${n + 1}</span><div><b>${esc(t.name)}</b>${t.type === 'yt' ? "The artist's own footage from the official video, cropped vertical and synced to the same beats." : esc(t.v.why)}<small>${esc(t.cur.name)} · ${span(t.cur.start, t.cur.end)}</small></div><em title="Fit score">${tileFit(t, t.cur)}</em></div>`).join('');
+}
+function tileClick(n) {
+  if (S.view === 'loop') { S.votes[n]++; renderSignals(); return; }
+  const t = S.T[n]; S.detail = n; stopAll(); hear(null);
+  const m = $('#dlgMedia'); $$('iframe', m).forEach(x => x.remove());
+  const vid = $('#dlgVid');
+  if (t.type === 'yt') {
+    vid.hidden = true; vid.pause();
+    const s = Math.max(0, Math.floor(t.cur.start + ytOff()));
+    m.insertAdjacentHTML('beforeend', `<iframe src="https://www.youtube-nocookie.com/embed/${esc(D.official.yt)}?start=${s}&autoplay=1&playsinline=1&rel=0" title="Official video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`);
+    $('#dlgWhy').textContent = "The artist's own footage from the official video, played by YouTube's player. Use it as the real-performance option next to the AI cuts.";
+    $('#dlgBrief').textContent = 'Post the cut that starts on the first downbeat of this section; keep the lip-sync, add the section text on top.';
+  } else {
+    vid.hidden = false;
+    setSrc(vid, S.live ? rawOf(t.i) : t.v.video);
+    $('#dlgWhy').textContent = t.v.why; $('#dlgBrief').textContent = t.v.brief || '';
+  }
+  $('#dlgTitle').textContent = `${n + 1}. ${t.name}`;
+  const base = S.live || t.type === 'yt' ? t.cur : t.win;
+  $('#dlgSec').textContent = `${t.type === 'yt' ? 'Synced' : S.live ? 'Re-cut live' : 'Exported cut'} on the ${base.name.toLowerCase()}, ${span(base.start, base.end)}. Fit ${tileFit(t, base)}.${t.type === 'ai' && !S.live && t.cur !== t.win ? ` On the wall it is re-cut live on the ${t.cur.name.toLowerCase()}.` : ''}`;
+  $('#ytSync').hidden = t.type !== 'yt'; $('#ytOffTxt').textContent = `${ytOff() >= 0 ? '+' : ''}${ytOff().toFixed(1)} s`;
+  $('#approveBtn').textContent = S.approved.has(n) ? 'Approved ✓' : 'Approve for posting';
+  $('#dlg').showModal();
+}
+function hear(n) {
+  if (S.hear === n) return;
+  const prev = S.hear != null ? S.T[S.hear] : null;
+  if (prev) { prev.f.classList.remove('hear'); if (prev.pre) prev.pre.muted = true; try { prev.yt?.p?.mute(); } catch (e) {} }
+  S.hear = null;
+  if (n == null || !S.sound || S.sec !== 'ai') return;
+  const t = S.T[n]; if (!t) return;
+  S.hear = n; t.f.classList.add('hear');
+  if (t.pre) { t.pre.muted = false; t.pre.play().catch(() => {}); }
+  try { t.yt?.p?.unMute(); t.yt?.p?.setVolume(100); } catch (e) {}
+}
+
+/* ---------------- audio + clock ---------------- */
+function audioFor(h) {
+  if (S.live) return {src: S.liveUrl, off: h.start};
+  if (h.audio) return {src: h.audio, off: 0};
+  const i = D.analysis.hooks.indexOf(h);
+  return {src: D.song.hookAudio[i >= 0 ? i : 0], off: 0};
+}
+function playAudio(h, mode) {
+  stopAll();
+  const {src, off} = audioFor(h);
+  S.playing = {mode, h, off};
+  const start = () => { try { au.currentTime = off; } catch (e) {} au.play().catch(() => { S.playing = null; updateButtons(); }); };
+  const u = ready[src] || src;
+  if (au.src !== u && !au.src.endsWith('/' + u)) { au.src = u; au.addEventListener('loadedmetadata', start, {once: true}); au.load(); } else start();
+  S.lastBeat = -1; updateButtons();
+}
+function stopAll() { au.pause(); S.playing = null; updateButtons(); }
+function updateButtons() {
+  $('#playHook').textContent = S.playing?.mode === 'radar' ? 'Stop' : 'Play hook';
+  const pw = $('#playWall');
+  if (S.sec === 'ai') { pw.textContent = S.sound ? 'Sound on hover: on' : 'Sound on hover'; pw.setAttribute('aria-pressed', String(S.sound)); }
+  else { pw.textContent = S.playing?.mode === 'wall' ? 'Stop' : 'Play the wall'; pw.removeAttribute('aria-pressed'); }
+  $('#playGen2').textContent = S.playing?.mode === 'gen2' ? 'Stop' : 'Play Gen 2 with sound';
+}
+function frame() {
+  requestAnimationFrame(frame);
+  if (!D) return;
+  const now = performance.now(), P = S.playing && !au.paused ? S.playing : null;
+  let pt = null;
+  if (P) {
+    pt = au.currentTime - P.off; const pd = P.h.end - P.h.start;
+    if (pt >= pd - 0.03 || pt < -0.5) { try { au.currentTime = P.off; } catch (e) {} pt = 0; }
+  }
+  const tFor = w => (P && P.h === w) ? Math.max(0, pt) : ((now - S.t0) / 1000) % (w.end - w.start);
+  const ph = $('#playhead');
+  if (P && S.view === 'radar') { ph.style.opacity = 1; ph.style.left = (12 + (P.h.start + pt) / D.analysis.duration * $('#radarCanvas').clientWidth) + 'px'; } else ph.style.opacity = 0;
+  if (P) {
+    const bi = beatAt(P.h, pt);
+    if (bi !== S.lastBeat) {
+      S.lastBeat = bi;
+      if (bi >= 0) { const li = $('#beatlight'); li.classList.remove('pulse'); void li.offsetWidth; li.classList.add('pulse'); const gr = $('#grid'); if (gr && P.mode === 'wall') { gr.classList.add('beat'); setTimeout(() => gr.classList.remove('beat'), 90); } }
+    }
+  }
+  const wallOn = S.view === 'wall' || S.view === 'loop', winMode = S.sec !== 'ai';
+  if (wallOn) S.T.forEach(t => {
+    if (t.type === 'ai') {
+      if (winMode || S.live) { if (t.ed) t.ed.tick(tFor(t.cur)); }
+      else if (t.pre) t.lkey = setLyr(t.lyr, t.win.start + (t.pre.currentTime || 0) * t.speed, t.lkey);
+      return;
+    }
+    const cur = ytTime(t); if (cur == null) return;
+    const off = ytOff();
+    if (winMode) {
+      const want = t.cur.start + tFor(t.cur) + off;
+      if (Math.abs(cur - want) > 0.35 && now - t.yt.lastSeek > 1200) { t.yt.lastSeek = now; try { t.yt.p.seekTo(want, true); } catch (e) {} }
+      const bi = beatAt(t.cur, tFor(t.cur));
+      if (bi !== t.yt.last) { t.yt.last = bi; if (isDown(t.cur, bi)) { t.f.classList.remove('punch'); void t.f.offsetWidth; t.f.classList.add('punch'); } }
+    } else if ((cur > t.cur.end + off - 0.05 || cur < t.cur.start + off - 1.5) && now - t.yt.lastSeek > 1200) { t.yt.lastSeek = now; try { t.yt.p.seekTo(t.cur.start + off, true); } catch (e) {} }
+    t.lkey = setLyr(t.lyr, cur - off, t.lkey);
+  });
+  if (S.view === 'loop') S.gen2Eds.forEach(ed => ed.tick(tFor(ed.win)));
+}
+
+/* ---------------- loop: phone votes, signals, Gen 2 ---------------- */
+function newRound() {
+  const a = new Uint8Array(4); crypto.getRandomValues(a);
+  S.code = [...a].map(x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('');
+  S.votes = S.T.map(() => 0); S.remote = S.T.map(() => 0);
+  const url = `${location.origin}/vote.html?s=${S.code}`;
+  $('#voteUrl').textContent = url.replace(/^https?:\/\//, '');
+  const box = $('#qr');
+  try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); box.innerHTML = q.createSvgTag({cellSize: 4, margin: 2, scalable: true}); }
+  catch (e) { box.textContent = S.code; }
+  renderSignals();
+}
+async function pollVotes() {
+  if (S.view === 'loop' && S.code) {
+    try {
+      const r = await fetch(`/api/votes?s=${S.code}`, {cache: 'no-store'});
+      if (r.ok) { const j = await r.json(); if (Array.isArray(j.counts)) { S.remote = S.T.map((_, i) => +j.counts[i] || 0); renderSignals(); } }
+    } catch (e) {}
+  }
+  setTimeout(pollVotes, 1000);
+}
+function scores() {
+  const tv = S.votes.map((v, i) => v + (S.remote[i] || 0)), tot = tv.reduce((a, b) => a + b, 0), mx = Math.max(...tv, 1);
+  return S.T.map((t, i) => { const f = tileFit(t, t.cur); return {i, votes: tv[i], pred: f, combined: Math.round(100 * (tot ? 0.6 * tv[i] / mx + 0.4 * f / 100 : f / 100))}; });
+}
+function renderSignals() {
+  if (!S.T.length) return;
+  const sc = scores(), best = sc.reduce((a, b) => b.combined > a.combined ? b : a, sc[0]), any = sc.some(s => s.votes);
+  $('#phoneVotes').textContent = S.remote.reduce((a, b) => a + b, 0);
+  $('#signals').innerHTML = `<div class="srow head2"><span>Variant</span><span>Votes</span><span>Combined: votes 60%, fit 40%</span><span></span></div>` +
+    sc.slice().sort((a, b) => b.combined - a.combined).map(s => `<div class="srow ${s.i === best.i ? 'top' : ''}"><span>${s.i + 1}. ${esc(S.T[s.i].name)}</span><span>${s.votes}</span><i><b style="width:${s.combined}%"></b></i><span>${s.combined}</span></div>`).join('');
+  S.T.forEach((t, i) => { const vt = $('.vt', t.f); vt.hidden = S.view !== 'loop' || !sc[i].votes; vt.textContent = sc[i].votes; t.f.classList.toggle('lead', S.view === 'loop' && i === best.i && any); });
+}
+function planGen2() {
+  const sc = scores().sort((a, b) => b.combined - a.combined), top = S.T[sc[0].i];
+  const ai = sc.filter(s => S.T[s.i].type === 'ai');
+  const base = top.type === 'ai' ? top : S.T[ai[0].i], run = S.T[(ai.find(s => S.T[s.i] !== base) || ai[0]).i];
+  const w = base.cur, p = PROFILES[base.i % PROFILES.length];
+  const alt = D.windows.filter(x => x !== w).sort((a, b) => fitOf(p, b) - fitOf(p, a))[0] || w;
+  const v = base.v, fast = v.cut === 1 ? 2 : 1, votes = sc[0].votes;
+  const lead = `${top.name} ${votes ? `leads with ${votes} vote${votes === 1 ? '' : 's'} and a combined score of ${sc[0].combined}` : `leads on fit score alone (${sc[0].combined}), with no votes yet`}.`;
+  const note = top.type === 'yt' ? ` The official video won the room, so Gen 2 re-edits the best AI cut (${base.name}) to post next to it.` : '';
+  return {winner: S.T.indexOf(top), base: base.i, rationale: `${lead}${note} Gen 2 keeps the footage and tests what the vote can't tell us: a ${fast === 1 ? 'faster' : 'steadier'} cut, a mash-up with the runner-up (${run.name}), and the same edit moved to the ${alt.name.toLowerCase()}.`,
+    recipes: [
+      {name: fast === 1 ? 'Faster cut' : 'Steadier cut', sources: [base.i], cut_every: fast, grade: 'punch', zoom: true, speed: [1, 1.12], line: v.onscreen, win: w},
+      {name: 'Mash with #' + (S.T.indexOf(run) + 1), sources: [base.i, run.i], cut_every: 2, grade: v.grade || 'warm', zoom: true, speed: [1], line: v.onscreen, win: w},
+      {name: 'Moved to the ' + alt.name.toLowerCase(), sources: [base.i], cut_every: v.cut || 2, grade: v.grade || 'neutral', zoom: true, speed: (v.speed || 1) < 1 ? [0.85] : [1], line: v.onscreen, win: alt}]};
+}
+function runGen2() {
+  const plan = planGen2(); S.gen2 = plan;
+  const box = $('#strat'); box.hidden = false; box.textContent = `Winner: #${plan.winner + 1} ${S.T[plan.winner].name}. ${plan.rationale}`;
+  S.gen2Eds.forEach(ed => ed.pause());
+  S.gen2Eds = []; const g = $('#gen2'); g.innerHTML = '';
+  plan.recipes.forEach((r, k) => {
+    const el = document.createElement('div'); el.className = 'g2';
+    el.innerHTML = `<div class="recipe"><b>${esc(r.name)}</b>${esc(r.win.name)} · cut every ${r.cut_every} beat${r.cut_every > 1 ? 's' : ''} · ${esc(r.grade)}</div>`;
+    g.append(el); S.gen2Eds.push(makeEditor(el, r, k, r.line));
+  });
+  $('#gen2Ctl').hidden = false; S.t0 = performance.now();
+  $('#runGen2').textContent = 'Run Gen 2 again';
+}
+
+/* ---------------- campaign ---------------- */
+function renderCampaign() {
+  const k = D.kpi || {}, nv = D.variants.length, no = S.T.filter(t => t.type === 'yt').length, songsYear = k.songs_per_year || 600;
+  const tiles = [
+    [nv + no + (S.gen2 ? 3 : 0), 'variants this run', `${nv} AI cuts${no ? `, ${no} official clips` : ''}${S.gen2 ? ', 3 in Gen 2' : ''}`],
+    [D.windows.length, 'parts of the song cut', D.windows.map(w => w.name).join(', ')],
+    [k.credits_used ?? '0', 'AI credits used', k.credits_note || ''],
+    [k.creator_cost_usd ? '$' + k.creator_cost_usd : '$154', 'one real creator video', 'average UGC creator fee (Collabstr data via Digital Applied)'],
+    [k.render_seconds ? k.render_seconds + ' s' : '3 s', 'to cut one variant', 'beat cuts, text and label, on a CPU'],
+    [(songsYear * nv).toLocaleString('en-US'), 'labelled variants a year', `${songsYear} releases a year × ${nv} (Global Records released about ${songsYear} songs in 2025)`],
+  ];
+  $('#kpis').innerHTML = tiles.map(([v, l, n]) => `<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b><span>${esc(n)}</span></div>`).join('');
+  const w = S.gen2 ? S.gen2.winner : scores().sort((a, b) => b.combined - a.combined)[0].i;
+  const wt = S.T[w], wf = wt.name, img = i => stillOf(S.T[i]);
+  const days = [
+    ['g1', `Gen 1: post ${nv} AI cuts as creator seeds`, 0], ['m', 'Measure sound uses per variant'], ['m', 'Brief the top creators'],
+    ['g2', `Gen 2: 3 re-edits of ${wf}`, w], ['m', 'Measure'], ['m', 'Creators remake the winner'], ['m', 'Measure'],
+    ['g3', 'Gen 3: localise the winner (FR, NL, TR captions)', w], ['m', 'Measure by market'], ['m', 'Boost the top post'],
+    ['m', 'Measure'], ['g3', 'Gen 3b: artist reply video'], ['m', 'Measure'], ['m', `Report to the label, ${S.approved.size} approved`]];
+  $('#cal').innerHTML = days.map(([t, txt, im], i) => `<div class="day"><h4>Day ${i + 1}</h4>${im !== undefined ? `<img src="${esc(img(im))}" alt="" loading="lazy">` : ''}<div class="tag t-${t}">${esc(txt)}</div></div>`).join('');
+  $('#sources').innerHTML = 'Sources: ' + (D.sources || []).map(s => /^https:\/\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label)).join(' · ');
+}
+
+/* ---------------- lyrics dialog ---------------- */
+function openLyrics() {
+  const secs = D.analysis.sections;
+  $('#lyrSec').innerHTML = secs.map((s, i) => `<option value="${i}">${esc(s.name)} · ${mmss(s.start)}</option>`).join('');
+  const ch = secs.findIndex(s => s.name === 'Chorus'); if (ch >= 0) $('#lyrSec').value = ch;
+  const setAll = () => { const s = secs[+$('#lyrSec').value]; $('#lyrAll').checked = s?.name === 'Chorus'; };
+  $('#lyrSec').onchange = setAll; setAll();
+  $('#lyrInfo').textContent = D.vocals ? `${D.vocals.phrases.length} sung phrases found in the vocal track. ${S.lyr.length ? S.lyr.length + ' lines synced so far.' : 'No lyrics yet.'}` : 'Lyric sync needs the vocal map, which is ready for the campaign song.';
+  $('#lyrSync').disabled = !D.vocals;
+  $('#lyrDlg').showModal();
+}
+function syncLyrics() {
+  const txt = $('#lyrTxt').value.trim(); if (!txt || !D.vocals) return;
+  const st = S.lyrSt || (S.lyrSt = {});
+  if (/\[\d+:\d+(\.\d+)?\]/.test(txt)) st.lrc = txt;
+  else { const sec = +$('#lyrSec').value, all = $('#lyrAll').checked; st.parts = (st.parts || []).filter(p => p.sec !== sec); st.parts.push({sec, all, text: txt}); }
+  saveLyrSt(); buildLyrics();
+  $('#lyrInfo').textContent = `${S.lyr.length} lines synced to the voice. Close this and watch them land on the wall.`;
+  $('#lyrTxt').value = '';
+}
+
+/* ---------------- analyse your own song (all in the browser) ---------------- */
+async function analyseFile(file) {
+  const st = $('#fileStatus');
+  const ov = window.HLSphere ? HLSphere.open({title: file.name.replace(/\.[^.]+$/, '').slice(0, 60), cached: false}) : null;
+  try {
+    st.textContent = 'Decoding…';
+    const buf = await file.arrayBuffer();
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+    const decoded = await ac.decodeAudioData(buf); ac.close?.();
+    st.textContent = `Analysing ${Math.round(decoded.duration)} s of audio…`;
+    const off = new OfflineAudioContext(1, Math.ceil(decoded.duration * 22050), 22050);
+    const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start();
+    const pcm = (await off.startRendering()).getChannelData(0).slice();
+    const result = await new Promise((res, rej) => {
+      const wk = new Worker('hookradar.js');
+      wk.onmessage = e => { wk.terminate(); e.data.ok ? res(e.data.result) : rej(new Error(e.data.error)); };
+      wk.onerror = e => { wk.terminate(); rej(e); };
+      wk.postMessage({pcm, sr: 22050}, [pcm.buffer]);
+    });
+    if (ov) await ov.finish(result);
+    if (S.liveUrl) URL.revokeObjectURL(S.liveUrl);
+    S.live = true; S.liveUrl = URL.createObjectURL(file);
+    D.analysis = result; D.hookIndex = 0; S.hook = 0; beatCache.clear();
+    D.windows = windowsOf(result); D.vocals = null; S.lyr = [];
+    const pick = assignOf(D.windows);
+    D.variants = D.variants.map((v, i) => ({...v, win: D.windows[pick[i] ?? 0].id, predicted: fitNum(PROFILES[i % PROFILES.length], D.windows[pick[i] ?? 0])}));
+    D.song = {...D.song, title: file.name.replace(/\.[^.]+$/, '').slice(0, 60), artist: 'Your upload', label: '', hookAudio: []};
+    st.textContent = `Done in ${(result.ms / 1000).toFixed(1)} s: ${Math.round(result.bpm)} BPM, ${result.sections.length} sections, ${D.windows.length} cuttable parts, hook at ${span(result.hooks[0].start, result.hooks[0].end)}.`;
+    $('#livebar').hidden = false;
+    stopAll(); S.sec = (D.windows.find(w => w.kind === 'chorus') || D.windows[0]).id;
+    renderSong(); renderRadar(); buildGrid(); S.T.forEach(t => { t.cur = winById(S.sec); if (t.ed) t.ed.win = t.cur; }); labelTiles(); renderFormats(); newRound(); updateButtons();
+    location.hash = '#radar';
+  } catch (e) { if (ov) ov.close(); st.textContent = 'Could not read that file. Try an MP3 or WAV.'; }
+}
+
+/* ---------------- routing + events ---------------- */
+const VIEWS = ['song', 'radar', 'wall', 'loop', 'campaign'];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'song';
+  if (S.playing && !(S.playing.mode === 'wall' && v === 'loop')) stopAll();
+  S.view = v; hear(null);
+  VIEWS.forEach(x => { $('#' + x).hidden = x !== v; });
+  $$('nav.steps a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+  const on = v === 'wall' || v === 'loop', stage = $('#stage');
+  stage.hidden = !on; stage.classList.toggle('loopmode', v === 'loop'); $('#grid').classList.toggle('wide', v === 'wall');
+  S.T.forEach(t => {
+    if (t.pre) { if (on && S.sec === 'ai') t.pre.play().catch(() => {}); else t.pre.pause(); }
+    if (t.ed) { if (on && (S.sec !== 'ai' || S.live)) t.ed.resume(); else t.ed.pause(); }
+    try { if (t.yt?.ok) { if (on) t.yt.p.playVideo(); else t.yt.p.pauseVideo(); } } catch (e) {}
+  });
+  S.gen2Eds.forEach(ed => v === 'loop' ? ed.resume() : ed.pause());
+  if (v === 'radar') requestAnimationFrame(drawRadar);
+  if (v === 'song') requestAnimationFrame(drawMini);
+  if (v === 'campaign') renderCampaign();
+  renderSignals(); window.scrollTo(0, 0);
+}
+function bind() {
+  $('#findHook').onclick = async () => {
+    const btn = $('#findHook'); btn.disabled = true;
+    try { if (window.HLSphere && D.analysis) await HLSphere.run({analysis: D.analysis, title: `${D.song.artist} · ${D.song.title}`, cached: !S.live}); } finally { btn.disabled = false; }
+    location.hash = '#radar';
+  };
+  $('#fileIn').onchange = e => { const f = e.target.files?.[0]; if (f) analyseFile(f); };
+  $('#hookCards').onclick = e => { const b = e.target.closest('.hk'); if (!b) return; S.hook = +b.dataset.i; renderRadar(); if (S.playing?.mode === 'radar') playAudio(hookOf(S.hook), 'radar'); };
+  $('#playHook').onclick = () => { if (S.playing?.mode === 'radar') stopAll(); else playAudio(hookOf(S.hook), 'radar'); };
+  $('#playWall').onclick = () => {
+    if (S.sec === 'ai') { S.sound = !S.sound; if (!S.sound) hear(null); updateButtons(); return; }
+    if (S.playing?.mode === 'wall') stopAll(); else playAudio(winById(S.sec), 'wall');
+  };
+  $('#playGen2').onclick = () => { if (S.playing?.mode === 'gen2') stopAll(); else if (S.gen2) playAudio(S.gen2.recipes[0].win, 'gen2'); };
+  $('#resetVotes').onclick = newRound;
+  $('#runGen2').onclick = runGen2;
+  $('#lyricsBtn').onclick = openLyrics;
+  $('#lyrSync').onclick = syncLyrics;
+  $('#lyrClear').onclick = () => { S.lyrSt = {}; try { localStorage.removeItem(LKEY()); } catch (e) {} S.lyr = []; $('#lyrInfo').textContent = 'Lyrics cleared.'; };
+  $('#lyrClose').onclick = () => $('#lyrDlg').close();
+  $('#dlgClose').onclick = () => { $('#dlg').close(); };
+  $('#dlg').addEventListener('close', () => { $('#dlgVid').pause(); $$('#dlgMedia iframe').forEach(x => x.remove()); });
+  $('#ytSync').onclick = e => { const b = e.target.closest('[data-nudge]'); if (!b) return; const v = Math.round((ytOff() + +b.dataset.nudge) * 10) / 10; try { localStorage.setItem('hl_yt_off', String(v)); } catch (e2) {} D.official.offset = v; $('#ytOffTxt').textContent = `${v >= 0 ? '+' : ''}${v.toFixed(1)} s`; S.T.forEach(t => { if (t.yt) t.yt.lastSeek = 0; }); };
+  $('#approveBtn').onclick = () => { const i = S.detail; S.approved.has(i) ? S.approved.delete(i) : S.approved.add(i); $('#approveBtn').textContent = S.approved.has(i) ? 'Approved ✓' : 'Approve for posting'; $('#approvedCount').textContent = S.approved.size; };
+  $('#consentBtn').onclick = () => { $('#approvedCount').textContent = S.approved.size; $('#consentDlg').showModal(); };
+  $('#consentClose').onclick = () => $('#consentDlg').close();
+  $('#copyPlan').onclick = async () => {
+    const txt = `HOOKLOOP campaign: ${D.song.artist} - ${D.song.title}\nHook ${span(hookOf(D.hookIndex || 0).start, hookOf(D.hookIndex || 0).end)}\n` + $$('#cal .day').map(d => d.textContent.replace(/Day (\d+)/, 'Day $1: ')).join('\n');
+    try { await navigator.clipboard.writeText(txt); $('#copyPlan').textContent = 'Copied'; } catch (e) { $('#copyPlan').textContent = 'Copy blocked'; }
+    setTimeout(() => { $('#copyPlan').textContent = 'Copy campaign plan'; }, 1600);
+  };
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea,select,dialog[open]')) return;
+    if (S.view === 'loop' && /^[1-9]$/.test(e.key) && +e.key <= S.T.length) { S.votes[+e.key - 1]++; renderSignals(); }
+    const i = VIEWS.indexOf(S.view);
+    if (e.key === 'ArrowRight' && i < VIEWS.length - 1) location.hash = '#' + VIEWS[i + 1];
+    if (e.key === 'ArrowLeft' && i > 0) location.hash = '#' + VIEWS[i - 1];
+  });
+  const ro = new ResizeObserver(() => { if (S.view === 'radar') drawRadar(); if (S.view === 'song') drawMini(); });
+  ro.observe(document.body);
+}
+async function boot() {
+  try { const r = await fetch('campaign.json'); if (!r.ok) throw new Error(r.status); D = await r.json(); }
+  catch (e) { $('#boot').textContent = 'Could not load the campaign data.'; return; }
+  $('#boot').remove();
+  S.hook = D.hookIndex || 0;
+  if (!D.windows) { D.windows = windowsOf(D.analysis); const pick = assignOf(D.windows); D.variants.forEach((v, i) => { v.win = v.win || D.windows[pick[i] ?? 0].id; }); }
+  (D.song.hookAudio || []).concat(D.windows.map(w => w.audio).filter(Boolean)).forEach(p => blobURL(p).catch(() => {}));
+  S.lyrSt = loadLyrSt(); buildLyrics();
+  renderSong(); renderRadar(); buildGrid(); renderFormats(); newRound();
+  bind(); route(); updateButtons();
+  window.addEventListener('hashchange', route);
+  requestAnimationFrame(frame); pollVotes();
+}
+boot();
+}
+</script>
+<footer class="hl-footer">
+  <div class="hl-footer-in">
+    <nav class="hl-flow" aria-label="The HOOKLOOP flow">
+      <a href="/studio/">Studio</a><i>→</i><a href="/swipe/">Swipe</a><i>→</i><a href="/post/">Post</a><i>→</i><a href="/learn/">How it learns</a><i>·</i><a href="/clips/">Clip finder</a>
+    </nav>
+    <p class="hl-fine">HOOKLOOP, built in 24 hours at HACKSTAGE 2026, Bucharest. Song: INNA, Nirvana (Global Records), used within the event. Every AI scene is labelled.</p>
+    <a class="hl-top" href="#top">Back to top ↑</a>
+  </div>
+</footer>
+<script src="/assets/hl-ui.js" defer></script>
+</body>
+</html>

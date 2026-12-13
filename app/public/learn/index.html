@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOOKLOOP · How the engine learns</title>
+<meta name="description" content="How the HOOKLOOP virality engine predicts, and how every swipe, vote and post makes the next prediction better.">
+<link rel="icon" href="/assets/favicon-hookloop.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700&family=Geist+Mono:wght@400;500;600&family=Doto:wght@700;900&display=swap">
+<link rel="stylesheet" href="/assets/hl-ui.css">
+<style>
+:root{--bg:#09090b;--panel:#111114;--line:rgba(255,255,255,.09);--ink:#f4f4f6;--mute:#a1a1aa;--dim:#71717a;--acc:#ff4f5e;--blush:#ffc6b5;--ok:#4ade80;--disp:'Inter Tight',Inter,sans-serif}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+body{background:radial-gradient(1100px 560px at 88% -8%,rgba(255,79,94,.18),transparent 60%),var(--bg);min-height:100vh}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:22px;padding:14px max(3vw,16px);background:rgba(20,12,27,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--disp);font-weight:700;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+.bar nav{display:flex;gap:4px;flex-wrap:wrap}
+.bar nav a{font-weight:600;font-size:14px;text-decoration:none;color:var(--mute);padding:8px 12px;border-radius:999px}
+.bar nav a[aria-current]{color:var(--ink);background:rgba(255,255,255,.08)}
+main{max-width:1180px;margin:0 auto;padding:34px max(3vw,16px) 90px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--acc);margin:0 0 12px}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4vw,50px);line-height:1.08;margin:0 0 14px;max-width:20ch}
+h2{font-family:var(--disp);font-size:clamp(22px,2.6vw,30px);margin:0 0 10px}
+.lede{color:var(--mute);font-size:17px;line-height:1.6;max-width:66ch;margin:0}
+section{margin-top:64px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,520px);gap:40px;align-items:center;margin-top:0}
+.ring{width:100%;height:auto;display:block}
+.node circle{fill:#1e1529;stroke:rgba(255,255,255,.22);stroke-width:2}
+.node text{fill:#f7f3ff;font:700 15px Inter,sans-serif;text-anchor:middle}
+.node .sub{fill:#b3a7c6;font:500 12px Inter,sans-serif}
+.node circle.glow{fill:none;stroke:#ff4f5e;stroke-width:3;opacity:0;animation:lit 7.2s infinite}
+@keyframes lit{0%,4%{opacity:0}8%,18%{opacity:1}26%,100%{opacity:0}}
+.core text{text-anchor:middle}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.card h3{font-size:16px;margin:0 0 6px}
+.card .when{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc);margin:0 0 8px}
+.card p{color:var(--mute);font-size:14px;line-height:1.5;margin:0}
+.w{display:grid;grid-template-columns:230px 1fr 52px;gap:10px 14px;align-items:center;margin-top:20px;max-width:820px}
+.w span{font-size:14px}
+.w i{display:block;height:10px;border-radius:10px;background:linear-gradient(90deg,#ff4f5e,#ffc6b5)}
+.w small{color:var(--mute);font-size:13px;text-align:right}
+.grp{grid-column:1/-1;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-top:8px}
+.taste{margin-top:18px;background:rgba(95,211,154,.08);border:1px solid rgba(95,211,154,.3);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5;max-width:820px}
+.sim{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:20px;max-width:820px}
+.sim input{width:100%;accent-color:#ff4f5e}
+.band{position:relative;height:46px;margin:18px 0 6px;background:rgba(255,255,255,.05);border-radius:12px}
+.band b{position:absolute;top:8px;bottom:8px;background:rgba(255,198,181,.3);border:1px solid #ffc6b5;border-radius:8px;transition:left .2s,width .2s}
+.band u{position:absolute;top:2px;bottom:2px;width:3px;background:#ff4f5e;border-radius:3px;transition:left .2s}
+.note{font-size:13px;color:var(--dim);line-height:1.5}
+.math{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:rgba(255,255,255,.05);border-radius:12px;padding:12px 14px;color:var(--blush);display:inline-block;margin:10px 0}
+.bt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:20px}
+.drop{position:relative;border:2px dashed rgba(255,255,255,.22);border-radius:18px;padding:26px;text-align:center;cursor:pointer}
+.drop:hover{border-color:var(--acc)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.btn{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;padding:11px 18px;background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.go{background:var(--acc);color:#fff}
+#plot{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:22px;border-top:2px solid rgba(255,79,94,.5)}
+.road div{padding:16px 16px 0 0}
+.road b{display:block;font-family:var(--disp);font-size:15px;margin:0 0 6px}
+.road p{color:var(--mute);font-size:14px;line-height:1.5;margin:0}
+.road span{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--acc);margin:-23px 0 12px;box-shadow:0 0 12px var(--acc)}
+@media(max-width:900px){.hero,.bt{grid-template-columns:1fr}.cards,.road{grid-template-columns:1fr 1fr}.w{grid-template-columns:150px 1fr 44px}}
+@media(prefers-reduced-motion:reduce){.node circle.glow{animation:none}}
+@media(max-width:720px){.bar{flex-wrap:wrap;gap:6px 14px;padding:10px 14px}.bar nav{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -8px}.bar nav a{white-space:nowrap;padding:7px 10px}}
+</style>
+<style>
+/* v2 theme layer */
+h1,h2,h3{letter-spacing:-.028em}
+.eyebrow{display:inline-flex!important;align-items:center;gap:8px;font:500 11px/1 var(--hl-mono)!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--hl-mute)!important}
+.eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--hl-acc);box-shadow:0 0 10px var(--hl-acc)}
+.btn{background:var(--hl-grad);box-shadow:0 10px 30px -12px rgba(255,79,94,.8);transition:transform .2s var(--hl-ease),box-shadow .3s}
+.btn:hover{box-shadow:0 14px 36px -10px rgba(255,79,94,.95)}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--hl-line2);box-shadow:none}
+.lede{color:var(--hl-mute)}
+.road{position:relative}
+.road div{position:relative;padding:30px 18px 0 0}
+.road span{position:absolute!important;top:-8px;left:0;margin:0!important;width:14px!important;height:14px!important;border:3px solid var(--hl-bg)}
+.card,.sim{border-color:var(--hl-line)}
+</style>
+</head>
+<body class="hl-ui" id="top">
+<header class="hl-nav">
+  <div class="hl-nav-in">
+    <a class="hl-brand" href="/" aria-label="HOOKLOOP home"><i></i>HOOKLOOP</a>
+    <nav class="hl-links" aria-label="Product">
+      <a href="/studio/">Studio</a>
+      <a href="/swipe/">Swipe</a>
+      <a href="/clips/">Clip finder</a>
+      <a href="/learn/">How it learns</a>
+      <a href="/post/">Post</a>
+    </nav>
+    <div class="hl-cta">
+      <a class="hl-btn hl-btn-ghost" href="/#demo">Watch demo</a>
+      <a class="hl-btn hl-btn-light" href="/studio/">Launch studio</a>
+      <button class="hl-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="hl-sheet"><span></span><span></span></button>
+    </div>
+  </div>
+  <nav class="hl-sheet" id="hl-sheet" aria-label="Menu" hidden>
+    <a href="/">Home</a><a href="/studio/">Studio</a><a href="/swipe/">Swipe</a><a href="/clips/">Clip finder</a><a href="/learn/">How it learns</a><a href="/post/">Post</a><a href="/#demo">Watch the demo</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Virality engine v2</p>
+      <h1>Every swipe, vote and post makes the next pick better.</h1>
+      <p class="lede">The engine scores each cut on nine factors and turns them into one number: the chance it beats the artist’s usual views. Tonight those factors carry starting weights. From the first release on, every result the label measures moves the weights toward what actually spreads.</p>
+    </div>
+    <svg class="ring" viewBox="0 0 520 520" role="img" aria-label="The learning loop: predict, swipe, room vote, post, measure, update, and back to predict">
+      <defs><radialGradient id="cg"><stop offset="0" stop-color="#ff4f5e" stop-opacity=".55"/><stop offset="1" stop-color="#ff4f5e" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="260" cy="260" r="190" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+      <circle cx="260" cy="260" r="190" fill="none" stroke="#ff4f5e" stroke-width="3" stroke-dasharray="40 1154" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="-90 260 260" to="270 260 260" dur="7.2s" repeatCount="indefinite"/></circle>
+      <circle r="7" fill="#ffc6b5"><animateMotion dur="7.2s" repeatCount="indefinite" path="M260 70 A190 190 0 1 1 259.9 70"/></circle>
+      <g class="core"><circle cx="260" cy="260" r="110" fill="url(#cg)"/><text x="260" y="250" fill="#f7f3ff" style="font:600 20px 'Geist Mono',monospace;letter-spacing:.14em">HOOKLOOP</text><text x="260" y="278" fill="#b3a7c6" style="font:500 13px Inter,sans-serif">9 factors · 1 number</text></g>
+      <g id="nodes"></g>
+    </svg>
+  </div>
+
+  <section>
+    <h2>Five signals, from seconds to weeks</h2>
+    <p class="lede">Fast signals steer tonight’s pick. Slow signals, the real results, retrain the engine for the next release.</p>
+    <div class="cards">
+      <div class="card"><p class="when">Seconds</p><h3>Swipes</h3><p>The team’s taste. Liked minus skipped on every factor nudges the next batch toward what the label would actually post.</p></div>
+      <div class="card"><p class="when">Minutes</p><h3>Room vote</h3><p>A live focus group. Each vote moves a cut’s score toward the room’s pick; the more votes, the more weight the room gets.</p></div>
+      <div class="card"><p class="when">Days</p><h3>Post results</h3><p>Views, finish rate, shares and saves for each posted cut, compared with the artist’s usual numbers. This is the label the engine learns from.</p></div>
+      <div class="card"><p class="when">Weeks</p><h3>Sound uses</h3><p>How many people make their own video with the song. It ties each cut to the one number that grows a release.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What the engine weighs today</h2>
+    <p class="lede">Starting weights, set by hand from what spreads music on short video. They are not yet fitted to outcomes: that is what the loop is for.</p>
+    <div class="w" id="weights"></div>
+    <div class="taste" id="taste" hidden></div>
+  </section>
+
+  <section>
+    <h2>How each result updates it</h2>
+    <p class="lede">After a cut is posted, the engine compares what it predicted with what happened and moves every weight a little, in proportion to how much that factor was present.</p>
+    <div class="math">weight ← weight + rate × (result − prediction) × factor</div>
+    <p class="lede">With each measured post the prediction range narrows. Drag to see how, for a cut the engine scores at 62%.</p>
+    <div class="sim">
+      <label for="n" class="note">Posts measured so far: <b id="nTxt">0</b></label>
+      <input id="n" type="range" min="0" max="300" value="0">
+      <div class="band"><b id="bandB"></b><u id="bandU"></u></div>
+      <p class="note" id="bandTxt"></p>
+      <p class="note">Model arithmetic for a range of ±15 points that shrinks with the square root of the number of results; real ranges come from the label’s data.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Backtest on the label’s past clips</h2>
+    <p class="lede">Drop the label’s own history of past short videos (exported from TikTok or Reels analytics) and the engine scores each one as if it were new, then checks its ranking against the real views. No past data is connected in this demo: we will not show numbers that did not come from the label.</p>
+    <div class="bt">
+      <div>
+        <label class="drop"><b>Drop a CSV of past clips</b><br><span class="note">columns: format, part of the song, caption, views</span><input type="file" id="csv" accept=".csv,text/csv"></label>
+        <p style="margin-top:14px"><a class="btn" id="tpl" download="hookloop-backtest-template.csv" href="#">Download the template</a></p>
+        <p class="note" id="btMsg">Waiting for the label’s data.</p>
+      </div>
+      <svg id="plot" viewBox="0 0 520 360" role="img" aria-label="Predicted score against real views, one dot per past clip"><text x="260" y="185" fill="#8f84a3" text-anchor="middle" style="font:500 14px Inter,sans-serif">Predicted score vs real views appears here</text></svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where it goes</h2>
+    <div class="road">
+      <div><span></span><b>Tonight</b><p>Nine factors, starting weights, live swipes and room votes.</p></div>
+      <div><span></span><b>First 50 posts</b><p>Weights fitted to the label’s own results; ranges shrink to about ±4 points.</p></div>
+      <div><span></span><b>500 posts</b><p>Separate weights per artist and genre; trending formats spotted from sound uses.</p></div>
+      <div><span></span><b>Every release</b><p>The engine proposes, the team swipes, the room votes, and results train the next batch, automatically.</p></div>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+/* ring nodes */
+const N = [['Predict', '9 factors'], ['Swipe', 'team taste'], ['Room vote', 'live'], ['Post', '8 networks'], ['Measure', 'views, shares'], ['Update', 'new weights']];
+$('#nodes').innerHTML = N.map(([t, s], k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / N.length, x = 260 + 190 * Math.cos(a), y = 260 + 190 * Math.sin(a);
+  return '<g class="node"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="44"/><circle class="glow" style="animation-delay:' + (k * 1.2).toFixed(1) + 's" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="48"/><text x="' + x.toFixed(1) + '" y="' + (y - 2).toFixed(1) + '">' + t + '</text><text class="sub" x="' + x.toFixed(1) + '" y="' + (y + 16).toFixed(1) + '">' + s + '</text></g>'; }).join('');
+/* weights from the live engine file */
+const LBL = {hook: 'Inside the hook', section: 'Chorus or drop energy', start: 'Starts on a hit', fit: 'Format fits the part', trend: 'Format that travels', motion: 'Movement', cuts: 'Fast cuts', color: 'Vivid colours', caption: 'Caption asks for a response'};
+const GRP = [['Song', ['hook', 'section', 'start']], ['Format', ['fit', 'trend']], ['Picture', ['motion', 'cuts', 'color']], ['Caption', ['caption']]];
+let E = null;
+fetch('/studio/pool.json').then(r => r.json()).then(d => {
+  E = d.engine; const W = E.weights, mx = Math.max(...Object.values(W));
+  $('#weights').innerHTML = GRP.map(([g, ks]) => '<div class="grp">' + g + '</div>' + ks.map(k => '<span>' + LBL[k] + '</span><i style="width:' + Math.round(100 * W[k] / mx) + '%"></i><small>' + W[k].toFixed(2) + '</small>').join('')).join('');
+}).catch(() => {});
+try {
+  const t = JSON.parse(localStorage.getItem('hl_taste') || 'null');
+  if (t) { const parts = Object.entries(t).slice(0, 3).map(([k, v]) => (v > 0 ? 'more ' : 'less ') + (LBL[k] || k).toLowerCase()); $('#taste').hidden = false; $('#taste').innerHTML = '<b>From your last swipe round:</b> your team leaned toward ' + esc(parts.join(', ')) + '. The next batch starts from there.'; }
+} catch (e) { /* storage off */ }
+/* range narrowing */
+const upd = () => { const n = +$('#n').value, half = 15 / Math.sqrt(1 + n / 4), p = 62; $('#nTxt').textContent = n; $('#bandB').style.left = (p - half) + '%'; $('#bandB').style.width = (2 * half) + '%'; $('#bandU').style.left = 'calc(' + p + '% - 1px)'; $('#bandTxt').textContent = 'Predicted 62%, likely between ' + Math.round(p - half) + '% and ' + Math.round(p + half) + '%.'; };
+$('#n').addEventListener('input', upd); upd();
+/* backtest */
+const header = 'format,part_of_song,caption,views\n';
+$('#tpl').href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(header + 'Dance challenge,chorus,learn it in 8 counts,\n');
+const SECTION = {chorus: 1, drop: .85, verse: .55, bridge: .5, intro: .35};
+const capScore = t => { t = (t || '').toLowerCase(); let s = 0; if (/\b(you|your|you'd|you’d)\b/.test(t)) s += .35; if (t.includes('?')) s += .25; if (t.startsWith('pov')) s += .3; if (/(learn|duet|tag|sing|rate|send|your turn)/.test(t)) s += .3; if (/\d/.test(t)) s += .15; return Math.min(1, s); };
+const parse = txt => txt.split(/\r?\n/).filter(l => l.trim()).map(l => { const out = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map(s => s.trim()); });
+const rank = a => { const o = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = []; o.forEach(([, i], k) => { r[i] = k; }); return r; };
+$('#csv').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f || !E) return;
+  const rows = parse(await f.text()); const h = rows.shift().map(s => s.toLowerCase());
+  const ix = n => h.findIndex(x => x.startsWith(n));
+  const F = ix('format'), P = ix('part'), C = ix('caption'), V = ix('views');
+  const data = rows.map(r => ({fmt: r[F], part: (r[P] || '').toLowerCase(), cap: r[C], views: +String(r[V] || '').replace(/[^\d.]/g, '')})).filter(d => d.views > 0);
+  if (data.length < 5) { $('#btMsg').textContent = 'Need at least 5 past clips with views to compare. Found ' + data.length + '.'; return; }
+  const W = E.weights, M = E.means, T = E.trend_priors;
+  data.forEach(d => { const sec = Object.keys(SECTION).find(k => d.part.includes(k)); const x = {trend: T[d.fmt] ?? .6, caption: capScore(d.cap), section: sec ? SECTION[sec] : M.section};
+    const z = E.scale * Object.keys(x).reduce((s, k) => s + W[k] * (x[k] - M[k]), 0); d.p = 100 / (1 + Math.exp(-z)); d.lv = Math.log10(d.views); });
+  const rp = rank(data.map(d => d.p)), rv = rank(data.map(d => d.lv)), n = data.length;
+  const rho = 1 - 6 * data.reduce((s, d, i) => s + (rp[i] - rv[i]) ** 2, 0) / (n * (n * n - 1));
+  const pmin = Math.min(...data.map(d => d.p)), pmax = Math.max(...data.map(d => d.p)), vmin = Math.min(...data.map(d => d.lv)), vmax = Math.max(...data.map(d => d.lv));
+  const X = p => 50 + 440 * (p - pmin) / ((pmax - pmin) || 1), Yv = v => 320 - 280 * (v - vmin) / ((vmax - vmin) || 1);
+  $('#plot').innerHTML = '<line x1="50" y1="320" x2="500" y2="320" stroke="rgba(255,255,255,.2)"/><line x1="50" y1="40" x2="50" y2="320" stroke="rgba(255,255,255,.2)"/>' +
+    data.map(d => '<circle cx="' + X(d.p).toFixed(1) + '" cy="' + Yv(d.lv).toFixed(1) + '" r="6" fill="#ff4f5e" fill-opacity=".8"><title>' + esc(d.fmt) + ': ' + Math.round(d.p) + '% predicted, ' + Math.round(d.views).toLocaleString() + ' views</title></circle>').join('') +
+    '<text x="275" y="350" fill="#b3a7c6" text-anchor="middle" style="font:500 12px Inter,sans-serif">predicted score</text><text x="18" y="180" fill="#b3a7c6" text-anchor="middle" transform="rotate(-90 18 180)" style="font:500 12px Inter,sans-serif">views (log scale)</text>';
+  $('#btMsg').textContent = n + ' past clips scored. Rank agreement with real views (Spearman): ' + rho.toFixed(2) + '. Above 0.3 the order is useful; the loop then fits the weights to this data.';
+});
+})();
+</script>
+<footer class="hl-footer">
+  <div class="hl-footer-in">
+    <nav class="hl-flow" aria-label="The HOOKLOOP flow">
+      <a href="/studio/">Studio</a><i>→</i><a href="/swipe/">Swipe</a><i>→</i><a href="/post/">Post</a><i>→</i><a href="/learn/">How it learns</a><i>·</i><a href="/clips/">Clip finder</a>
+    </nav>
+    <p class="hl-fine">HOOKLOOP, built in 24 hours at HACKSTAGE 2026, Bucharest. Song: INNA, Nirvana (Global Records), used within the event. Every AI scene is labelled.</p>
+    <a class="hl-top" href="#top">Back to top ↑</a>
+  </div>
+</footer>
+<script src="/assets/hl-ui.js" defer></script>
+</body>
+</html>
