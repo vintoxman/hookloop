@@ -79,3 +79,7 @@ body.hl-ui::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:
 .hl-footer .hl-fine{color:var(--hl-dim);font-size:13px;line-height:1.5;margin:0;max-width:60ch}
 .hl-footer .hl-top{color:var(--hl-mute);font:500 12px/1 var(--hl-mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
 @media(prefers-reduced-motion:reduce){.hl-enter,.hl-armed{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}::view-transition-old(root),::view-transition-new(root){animation:none}.hl-nav .hl-brand i{animation:none}}
+
+/* A page shown inside the studio as one of its steps */
+.hl-embed .hl-nav,.hl-embed .hl-footer,.hl-embed .hl-sheet{display:none!important}
+.hl-embed body::after{display:none}

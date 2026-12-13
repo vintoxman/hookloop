@@ -41,17 +41,40 @@ h1,h2,h3{font-family:var(--hl-display)!important;font-weight:600!important}
 button.go{background:var(--hl-grad)!important;box-shadow:0 10px 30px -12px rgba(255,79,94,.8)}
 @media(max-width:760px){.stepsbar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;padding:8px 12px!important;scrollbar-width:none}.stepsbar::-webkit-scrollbar{display:none}.stepsbar nav.steps{flex-wrap:nowrap;flex:none;gap:2px}.stepsbar nav.steps a{white-space:nowrap;padding:6px 10px;min-height:36px;font-size:14px}.stepsbar .pill,.stepsbar .beat{display:none}.view{scroll-margin-top:120px}}
 </style>
+<style>
+/* Steps that live in a frame: Swipe and Clip finder */
+.embedview{padding-top:clamp(14px,2vw,24px);padding-bottom:28px}
+.ehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ek{font:600 11px/1.3 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.pill.back::before{display:none}
+.eframe{display:block;width:100%;height:calc(100dvh - 236px);min-height:540px;border:1px solid var(--hl-line);border-radius:20px;background:var(--hl-bg)}
+@media(max-width:760px){.eframe{height:calc(100dvh - 200px);min-height:470px;border-radius:14px}.ehead .pill{min-height:34px;padding:6px 12px;font-size:13px}}
+/* Post and edit from the campaign */
+.postdlg{max-width:min(1240px,96vw);width:96vw;height:92dvh;max-height:92dvh;overflow:hidden}
+.postdlg[open]{display:flex;flex-direction:column}
+.pdbar{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--hl-line)}
+.pdbar>div{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.pdbar b{font:600 18px/1.2 'Inter Tight',Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdnote{color:var(--mute);font-size:13px}
+@media(max-width:760px){.pdnote{display:none}.postdlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}}
+#postFrame{flex:1;width:100%;border:0;display:block;background:var(--hl-bg)}
+.day.pday{outline:1px solid var(--hl-line)}
+.day .dact{display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.day .dact button{font:600 11px/1 Inter,sans-serif;padding:7px 6px;border-radius:8px;border:1px solid var(--hl-line);background:transparent;color:var(--ink);cursor:pointer;min-height:28px}
+.day .dact button:hover{border-color:var(--acc)}
+.day .dact button.p{background:var(--acc);border-color:transparent;color:#fff}
+.calnote{margin:12px 0 0;color:var(--mute);font-size:13px}
+</style>
 </head>
 <body class="hl-ui" id="top">
 <header class="hl-nav">
   <div class="hl-nav-in">
     <a class="hl-brand" href="/" aria-label="HOOKLOOP home"><i></i>HOOKLOOP</a>
     <nav class="hl-links" aria-label="Product">
-      <a href="/studio/">Studio</a>
-      <a href="/swipe/">Swipe</a>
-      <a href="/clips/">Clip finder</a>
+      <a href="/#features">Platform</a>
+      <a href="/#how">How it works</a>
       <a href="/learn/">How it learns</a>
-      <a href="/post/">Post</a>
+      <a href="/#faq">Questions</a>
     </nav>
     <div class="hl-cta">
       <a class="hl-btn hl-btn-ghost" href="/#demo">Watch demo</a>
@@ -60,7 +83,7 @@ button.go{background:var(--hl-grad)!important;box-shadow:0 10px 30px -12px rgba(
     </div>
   </div>
   <nav class="hl-sheet" id="hl-sheet" aria-label="Menu" hidden>
-    <a href="/">Home</a><a href="/studio/">Studio</a><a href="/swipe/">Swipe</a><a href="/clips/">Clip finder</a><a href="/learn/">How it learns</a><a href="/post/">Post</a><a href="/#demo">Watch the demo</a>
+    <a href="/">Home</a><a href="/#features">Platform</a><a href="/#how">How it works</a><a href="/learn/">How it learns</a><a href="/#faq">Questions</a><a href="/#demo">Watch the demo</a><a href="/studio/">Launch the studio</a>
   </nav>
 </header>
 
@@ -85,11 +108,11 @@ nav.steps a[aria-current=page] b{background:var(--acc);color:#fff}
     <a href="#song"><b>1</b>Song</a>
     <a href="#radar"><b>2</b>Hook radar</a>
     <a href="#wall"><b>3</b>Variants</a>
-    <a href="#loop"><b>4</b>Loop</a>
-    <a href="#campaign"><b>5</b>Campaign</a>
+    <a href="#swipe"><b>4</b>Swipe</a>
+    <a href="#loop"><b>5</b>Loop</a>
+    <a href="#clips"><b>6</b>Clip finder</a>
+    <a href="#campaign"><b>7</b>Campaign</a>
   </nav>
-  <a class="pill" href="/swipe/" style="text-decoration:none">Swipe 20</a>
-  <a class="pill" href="/clips/" style="text-decoration:none">Clip finder</a>
   <button class="pill" id="consentBtn" type="button">Consent on file · AI labelled</button>
 </div>
 <div class="livebar" id="livebar" hidden>Live mode: your song, analysed and edited in this browser. Nothing was uploaded.</div>
@@ -219,7 +242,7 @@ nav.steps a[aria-current=page] b{background:var(--acc);color:#fff}
 <section id="wall" class="view vhead" hidden>
   <div class="head">
     <div><h2 id="wallTitle">Every part of the song, cut on the beat</h2><p id="wallSub"></p></div>
-    <div class="row"><button class="ghost" id="lyricsBtn" type="button">Lyrics</button><button class="go" id="playWall" type="button">Play the wall</button><a href="#loop" class="pill">Vote →</a></div>
+    <div class="row"><button class="ghost" id="lyricsBtn" type="button">Lyrics</button><button class="go" id="playWall" type="button">Play the wall</button><a href="#swipe" class="pill">Swipe the cuts →</a></div>
   </div>
 </section>
 
@@ -249,10 +272,14 @@ nav.steps a[aria-current=page] b{background:var(--acc);color:#fff}
 .recipe{position:absolute;left:0;right:0;bottom:0;padding:18px 7px 7px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-size:11px;line-height:1.3;z-index:4}
 .recipe b{display:block;font-size:12px}
 </style>
+<section id="swipe" class="view embedview" hidden>
+  <div class="ehead"><span class="ek">Step 4 of 7 · Swipe the cuts</span><div class="row"><a href="#wall" class="pill back">← Variants</a><a href="#loop" class="pill">Loop: the room votes →</a></div></div>
+  <iframe class="eframe" data-src="/swipe/?embed=1" title="Swipe the twenty cuts" allow="autoplay; clipboard-write; fullscreen"></iframe>
+</section>
 <section id="loop" class="view vhead" hidden>
   <div class="head">
     <div><h2>Let the room pick, then breed Gen 2</h2><p>Phones vote live by QR; you can also tap a tile or press 1 to 9 for hands in the room. Votes and the fit score pick the winner, then Gen 2 re-edits it on the beat, live, including on another part of the song.</p></div>
-    <div class="row"><button class="ghost" id="resetVotes" type="button">New round</button><button class="go" id="runGen2" type="button">Run Gen 2</button></div>
+    <div class="row"><button class="ghost" id="resetVotes" type="button">New round</button><button class="go" id="runGen2" type="button">Run Gen 2</button><a href="#clips" class="pill">Clip finder →</a></div>
   </div>
 </section>
 <div id="stage" class="view stage" hidden>
@@ -286,15 +313,24 @@ nav.steps a[aria-current=page] b{background:var(--acc);color:#fff}
 .src{margin-top:28px;font-size:13px;color:var(--mute)}
 .src a{color:var(--acc2)}
 </style>
+<section id="clips" class="view embedview" hidden>
+  <div class="ehead"><span class="ek">Step 6 of 7 · Clip finder: the official video</span><div class="row"><a href="#loop" class="pill back">← Loop</a><a href="#campaign" class="pill">Campaign →</a></div></div>
+  <iframe class="eframe" data-src="/clips/?embed=1" title="Clip finder" allow="autoplay; clipboard-write; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+</section>
 <section id="campaign" class="view" hidden>
   <div class="head">
     <div><h2>Two weeks, three generations, one sound</h2><p>Each generation is cut from what the last one learned. The number to watch is how many other people use the sound, the same way the label's marketing team already judges a campaign.</p></div>
-    <div class="row"><button class="go" id="copyPlan" type="button">Copy campaign plan</button></div>
+    <div class="row"><button class="ghost" id="editTexts" type="button">Edit texts</button><button class="ghost" id="copyPlan" type="button">Copy campaign plan</button><button class="go" id="postNow" type="button">Post the winner</button></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="calw"><div class="cal" id="cal"></div></div>
+  <p class="calnote">Post and Edit on a posting day open that day’s plan: a title, a description and hashtags for each network, ready to post or to change. Preview only: nothing is posted.</p>
   <p class="src" id="sources"></p>
 </section>
+<dialog id="postDlg" class="postdlg" aria-labelledby="postDlgTitle">
+  <div class="pdbar"><div><span class="ek" id="postDlgDay">Campaign</span><b id="postDlgTitle">Post the winner</b></div><span class="pdnote">Preview only · nothing is posted</span><button class="ghost" id="postDlgClose" type="button">Close</button></div>
+  <iframe id="postFrame" title="Post the winning cut and edit its texts" allow="autoplay; clipboard-write"></iframe>
+</dialog>
 </main>
 
 <style>
@@ -836,8 +872,10 @@ function renderCampaign() {
     ['g1', `Gen 1: post ${nv} AI cuts as creator seeds`, 0], ['m', 'Measure sound uses per variant'], ['m', 'Brief the top creators'],
     ['g2', `Gen 2: 3 re-edits of ${wf}`, w], ['m', 'Measure'], ['m', 'Creators remake the winner'], ['m', 'Measure'],
     ['g3', 'Gen 3: localise the winner (FR, NL, TR captions)', w], ['m', 'Measure by market'], ['m', 'Boost the top post'],
-    ['m', 'Measure'], ['g3', 'Gen 3b: artist reply video'], ['m', 'Measure'], ['m', `Report to the label, ${S.approved.size} approved`]];
-  $('#cal').innerHTML = days.map(([t, txt, im], i) => `<div class="day"><h4>Day ${i + 1}</h4>${im !== undefined ? `<img src="${esc(img(im))}" alt="" loading="lazy">` : ''}<div class="tag t-${t}">${esc(txt)}</div></div>`).join('');
+    ['m', 'Measure'], ['g3', 'Gen 3b: artist reply video'], ['m', 'Measure'], ['m', S.approved.size ? `Report to the label · ${S.approved.size} approved` : 'Report to the label']];
+  S.postDays = {}; days.forEach(([t, txt], i) => { if (t !== 'm') S.postDays[i + 1] = txt; });
+  S.dayFmt = {4: wf, 8: wf};
+  $('#cal').innerHTML = days.map(([t, txt, im], i) => `<div class="day${t !== 'm' ? ' pday' : ''}"><h4>Day ${i + 1}</h4>${im !== undefined ? `<img src="${esc(img(im))}" alt="" loading="lazy">` : ''}<div class="tag t-${t}">${esc(txt)}</div>${t !== 'm' ? `<div class="dact"><button type="button" class="p" data-post="${i + 1}" aria-label="Post day ${i + 1}">Post</button><button type="button" data-edit="${i + 1}" aria-label="Edit the texts for day ${i + 1}">Edit</button></div>` : ''}</div>`).join('');
   $('#sources').innerHTML = 'Sources: ' + (D.sources || []).map(s => /^https:\/\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label)).join(' · ');
 }
 
@@ -898,13 +936,16 @@ async function analyseFile(file) {
 }
 
 /* ---------------- routing + events ---------------- */
-const VIEWS = ['song', 'radar', 'wall', 'loop', 'campaign'];
+const VIEWS = ['song', 'radar', 'wall', 'swipe', 'loop', 'clips', 'campaign'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'song';
   if (S.playing && !(S.playing.mode === 'wall' && v === 'loop')) stopAll();
   S.view = v; hear(null);
   VIEWS.forEach(x => { $('#' + x).hidden = x !== v; });
   $$('nav.steps a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+  embedStep(v);
+  const cur = $('nav.steps a[aria-current=page]'), bar = cur && cur.closest('.stepsbar');
+  if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({left: Math.max(0, cur.offsetLeft - bar.clientWidth / 2 + cur.offsetWidth / 2)});
   const on = v === 'wall' || v === 'loop', stage = $('#stage');
   stage.hidden = !on; stage.classList.toggle('loopmode', v === 'loop'); $('#grid').classList.toggle('wide', v === 'wall');
   S.T.forEach(t => {
@@ -917,6 +958,28 @@ function route() {
   if (v === 'song') requestAnimationFrame(drawMini);
   if (v === 'campaign') renderCampaign();
   renderSignals(); window.scrollTo(0, 0);
+}
+function embedStep(v) {
+  $$('.embedview').forEach(sec => {
+    const f = $('iframe', sec); if (!f) return;
+    if (sec.id === v) {
+      if (!f.getAttribute('src')) f.src = f.dataset.src;
+      else { try { f.contentDocument.querySelectorAll('video[autoplay]').forEach(m => m.play().catch(() => {})); } catch (e) { /* still loading */ } }
+    } else if (f.getAttribute('src')) {
+      try { f.contentWindow.postMessage({hl: 'pause'}, location.origin); } catch (e) { /* gone */ }
+    }
+  });
+}
+function openPost(mode, day) {
+  const dlg = $('#postDlg'), f = $('#postFrame'), label = day && S.postDays ? (S.postDays[day] || '') : '';
+  let n = ''; try { n = localStorage.getItem('hl_winner') || ''; } catch (e) { /* storage off */ }
+  const q = new URLSearchParams({embed: '1', mode: mode === 'edit' ? 'edit' : 'post'});
+  if (n) q.set('n', n); if (day) q.set('day', String(day));
+  if (day && S.dayFmt && S.dayFmt[day]) q.set('fmt', S.dayFmt[day]);
+  f.src = '/post/?' + q.toString();
+  $('#postDlgDay').textContent = day ? `Day ${day} · ${label}` : 'Campaign · the winning cut';
+  $('#postDlgTitle').textContent = mode === 'edit' ? 'Edit the titles, descriptions and hashtags' : 'Post the winner to eight networks';
+  if (!dlg.open) dlg.showModal();
 }
 function bind() {
   $('#findHook').onclick = async () => {
@@ -944,13 +1007,28 @@ function bind() {
   $('#approveBtn').onclick = () => { const i = S.detail; S.approved.has(i) ? S.approved.delete(i) : S.approved.add(i); $('#approveBtn').textContent = S.approved.has(i) ? 'Approved ✓' : 'Approve for posting'; $('#approvedCount').textContent = S.approved.size; };
   $('#consentBtn').onclick = () => { $('#approvedCount').textContent = S.approved.size; $('#consentDlg').showModal(); };
   $('#consentClose').onclick = () => $('#consentDlg').close();
+  $('#postNow').onclick = () => openPost('post');
+  $('#editTexts').onclick = () => openPost('edit');
+  $('#cal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.post) openPost('post', +b.dataset.post); else if (b.dataset.edit) openPost('edit', +b.dataset.edit); });
+  $('#postDlgClose').onclick = () => $('#postDlg').close();
+  $('#postDlg').addEventListener('close', () => { $('#postFrame').src = 'about:blank'; });
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.hl !== 'go') return;
+    const {view, post, n} = e.data;
+    if (n) { try { localStorage.setItem('hl_winner', String(n)); } catch (err) { /* storage off */ } }
+    if (post) { if (location.hash !== '#campaign') location.hash = '#campaign'; openPost('post'); return; }
+    if ($('#postDlg').open) $('#postDlg').close();
+    location.hash = '#' + (VIEWS.includes(view) ? view : 'song');
+  });
   $('#copyPlan').onclick = async () => {
-    const txt = `HOOKLOOP campaign: ${D.song.artist} - ${D.song.title}\nHook ${span(hookOf(D.hookIndex || 0).start, hookOf(D.hookIndex || 0).end)}\n` + $$('#cal .day').map(d => d.textContent.replace(/Day (\d+)/, 'Day $1: ')).join('\n');
+    const txt = `HOOKLOOP campaign: ${D.song.artist} - ${D.song.title}\nHook ${span(hookOf(D.hookIndex || 0).start, hookOf(D.hookIndex || 0).end)}\n` + $$('#cal .day').map(d => $('h4', d).textContent + ': ' + $('.tag', d).textContent).join('\n');
     try { await navigator.clipboard.writeText(txt); $('#copyPlan').textContent = 'Copied'; } catch (e) { $('#copyPlan').textContent = 'Copy blocked'; }
     setTimeout(() => { $('#copyPlan').textContent = 'Copy campaign plan'; }, 1600);
   };
   document.addEventListener('keydown', e => {
+    if (document.querySelector('dialog[open]')) return;
     if (e.target.closest('input,textarea,select,dialog[open]')) return;
+    if (S.view === 'swipe') { if (/^(ArrowLeft|ArrowRight|s|S)$/.test(e.key)) { try { $('#swipe iframe').contentDocument.dispatchEvent(new KeyboardEvent('keydown', {key: e.key, bubbles: true})); e.preventDefault(); } catch (err) { /* not loaded yet */ } } return; }
     if (S.view === 'loop' && /^[1-9]$/.test(e.key) && +e.key <= S.T.length) { S.votes[+e.key - 1]++; renderSignals(); }
     const i = VIEWS.indexOf(S.view);
     if (e.key === 'ArrowRight' && i < VIEWS.length - 1) location.hash = '#' + VIEWS[i + 1];
@@ -969,6 +1047,7 @@ async function boot() {
   S.lyrSt = loadLyrSt(); buildLyrics();
   renderSong(); renderRadar(); buildGrid(); renderFormats(); newRound();
   bind(); route(); updateButtons();
+  if (new URLSearchParams(location.search).has('post')) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignore */ } openPost('post'); }
   window.addEventListener('hashchange', route);
   requestAnimationFrame(frame); pollVotes();
 }
@@ -977,8 +1056,8 @@ boot();
 </script>
 <footer class="hl-footer">
   <div class="hl-footer-in">
-    <nav class="hl-flow" aria-label="The HOOKLOOP flow">
-      <a href="/studio/">Studio</a><i>→</i><a href="/swipe/">Swipe</a><i>→</i><a href="/post/">Post</a><i>→</i><a href="/learn/">How it learns</a><i>·</i><a href="/clips/">Clip finder</a>
+    <nav class="hl-flow" aria-label="The studio, step by step">
+      <a href="/studio/#song">Song</a><i>→</i><a href="/studio/#radar">Hook radar</a><i>→</i><a href="/studio/#wall">Variants</a><i>→</i><a href="/studio/#swipe">Swipe</a><i>→</i><a href="/studio/#loop">Loop</a><i>→</i><a href="/studio/#clips">Clip finder</a><i>→</i><a href="/studio/#campaign">Campaign</a><i>·</i><a href="/learn/">How it learns</a>
     </nav>
     <p class="hl-fine">HOOKLOOP, built in 24 hours at HACKSTAGE 2026, Bucharest. Song: INNA, Nirvana (Global Records), used within the event. Every AI scene is labelled.</p>
     <a class="hl-top" href="#top">Back to top ↑</a>

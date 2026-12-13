@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* HOOKLOOP: this page is a step of the studio. Opened on its own, it goes to its place in the studio. */(function(){var q=new URLSearchParams(location.search);if(q.has('embed')||window.self!==window.top){document.documentElement.classList.add('hl-embed');return}var v={'/swipe/':'swipe','/clips/':'clips','/post/':'campaign'}[location.pathname.replace(/index\.html$/,'')];if(!v)return;var n=q.get('n');try{if(n)localStorage.setItem('hl_winner',n)}catch(e){}location.replace('/studio/'+(v==='campaign'?'?post=1':'')+'#'+v)})();</script>
 <title>HOOKLOOP · Swipe 20 cuts</title>
 <meta name="description" content="Twenty AI cuts on the beat, scored by the HOOKLOOP virality engine. Swipe right on the ones you would post; the finalists go to the room vote.">
 <link rel="icon" href="/assets/favicon-hookloop.svg" type="image/svg+xml">
@@ -121,11 +122,10 @@ h1,h2,h3{letter-spacing:-.028em}
   <div class="hl-nav-in">
     <a class="hl-brand" href="/" aria-label="HOOKLOOP home"><i></i>HOOKLOOP</a>
     <nav class="hl-links" aria-label="Product">
-      <a href="/studio/">Studio</a>
-      <a href="/swipe/">Swipe</a>
-      <a href="/clips/">Clip finder</a>
+      <a href="/#features">Platform</a>
+      <a href="/#how">How it works</a>
       <a href="/learn/">How it learns</a>
-      <a href="/post/">Post</a>
+      <a href="/#faq">Questions</a>
     </nav>
     <div class="hl-cta">
       <a class="hl-btn hl-btn-ghost" href="/#demo">Watch demo</a>
@@ -134,7 +134,7 @@ h1,h2,h3{letter-spacing:-.028em}
     </div>
   </div>
   <nav class="hl-sheet" id="hl-sheet" aria-label="Menu" hidden>
-    <a href="/">Home</a><a href="/studio/">Studio</a><a href="/swipe/">Swipe</a><a href="/clips/">Clip finder</a><a href="/learn/">How it learns</a><a href="/post/">Post</a><a href="/#demo">Watch the demo</a>
+    <a href="/">Home</a><a href="/#features">Platform</a><a href="/#how">How it works</a><a href="/learn/">How it learns</a><a href="/#faq">Questions</a><a href="/#demo">Watch the demo</a><a href="/studio/">Launch the studio</a>
   </nav>
 </header>
 <main>
@@ -323,8 +323,8 @@ function learned() {
 </script>
 <footer class="hl-footer">
   <div class="hl-footer-in">
-    <nav class="hl-flow" aria-label="The HOOKLOOP flow">
-      <a href="/studio/">Studio</a><i>→</i><a href="/swipe/">Swipe</a><i>→</i><a href="/post/">Post</a><i>→</i><a href="/learn/">How it learns</a><i>·</i><a href="/clips/">Clip finder</a>
+    <nav class="hl-flow" aria-label="The studio, step by step">
+      <a href="/studio/#song">Song</a><i>→</i><a href="/studio/#radar">Hook radar</a><i>→</i><a href="/studio/#wall">Variants</a><i>→</i><a href="/studio/#swipe">Swipe</a><i>→</i><a href="/studio/#loop">Loop</a><i>→</i><a href="/studio/#clips">Clip finder</a><i>→</i><a href="/studio/#campaign">Campaign</a><i>·</i><a href="/learn/">How it learns</a>
     </nav>
     <p class="hl-fine">HOOKLOOP, built in 24 hours at HACKSTAGE 2026, Bucharest. Song: INNA, Nirvana (Global Records), used within the event. Every AI scene is labelled.</p>
     <a class="hl-top" href="#top">Back to top ↑</a>

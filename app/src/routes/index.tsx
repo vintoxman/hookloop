@@ -27,11 +27,20 @@ const DEMO_POSTER = "/assets/demo-poster.jpg";
 const d = (s: string) => ({ "--d": s }) as CSSProperties;
 
 const LINKS = [
-  { href: "/studio/", label: "Studio" },
-  { href: "/swipe/", label: "Swipe" },
-  { href: "/clips/", label: "Clip finder" },
+  { href: "/#features", label: "Platform" },
+  { href: "/#how", label: "How it works" },
   { href: "/learn/", label: "How it learns" },
-  { href: "/post/", label: "Post" },
+  { href: "/#faq", label: "Questions" },
+] as const;
+
+const STUDIO = [
+  { href: "/studio/#song", label: "1 · Song" },
+  { href: "/studio/#radar", label: "2 · Hook radar" },
+  { href: "/studio/#wall", label: "3 · Variants" },
+  { href: "/studio/#swipe", label: "4 · Swipe" },
+  { href: "/studio/#loop", label: "5 · Loop" },
+  { href: "/studio/#clips", label: "6 · Clip finder" },
+  { href: "/studio/#campaign", label: "7 · Campaign and post" },
 ] as const;
 
 const KPIS = [
@@ -50,32 +59,32 @@ const FORMATS = [
 
 const FEATURES = [
   {
-    id: "radar", size: "v2-f-wide", label: "Hook radar", title: "Finds the fourteen seconds that travel.",
+    id: "radar", size: "v2-f-wide", label: "Step 2 · Hook radar", title: "Finds the fourteen seconds that travel.",
     text: "Beats, bars and sections in seconds, then every bar window scored for loudness, repetition and punch.",
-    href: "/studio/", cta: "Open the studio", img: "/assets/v2/sphere.jpg",
+    href: "/studio/#radar", cta: "Open the hook radar", img: "/assets/v2/sphere.jpg",
     alt: "The hook radar: a particle sphere inside a ring of the song's waveform, with the hook at 0:57 lit in coral",
   },
   {
-    id: "cuts", size: "v2-f-narrow", label: "20 scored cuts", title: "Twenty cuts, on the beat, scored.",
+    id: "cuts", size: "v2-f-narrow", label: "Steps 3–4 · 20 scored cuts", title: "Twenty cuts, on the beat, scored.",
     text: "Each trend format is cut on the part of the song that suits it, labelled as AI and scored on nine factors.",
-    href: "/swipe/", cta: "See the cuts", img: "", alt: "",
+    href: "/studio/#wall", cta: "See them on the beat", img: "", alt: "",
   },
   {
-    id: "swipe", size: "v2-f-half", label: "Swipe and room vote", title: "Swipe the keepers. The room picks.",
+    id: "swipe", size: "v2-f-half", label: "Steps 4–5 · Swipe and room vote", title: "Swipe the keepers. The room picks.",
     text: "Right to post, left to skip. Finalists go to a live phone vote, and every vote moves the score.",
-    href: "/swipe/", cta: "Start swiping", img: "/assets/v2/swipe.jpg",
-    alt: "Swipe page: a vertical AI cut with its virality score and skip and post buttons, beside the reasons for the score",
+    href: "/studio/#swipe", cta: "Start swiping", img: "/assets/v2/swipe.jpg",
+    alt: "The Swipe step: a vertical AI cut with its virality score and skip and post buttons, beside the reasons for the score",
   },
   {
-    id: "post", size: "v2-f-half", label: "Post everywhere", title: "One cut, eight networks.",
-    text: "Caption, cover and slot adapted per network, sent in one go. A preview for now: accounts connect at launch.",
-    href: "/post/", cta: "See the preview", img: "/assets/v2/post.jpg",
+    id: "post", size: "v2-f-half", label: "Step 7 · Campaign and post", title: "One cut, eight networks, one calendar.",
+    text: "A 14-day plan, with a title, description and hashtags written for each network, editable and posted from the calendar. A preview for now: accounts connect at launch.",
+    href: "/studio/#campaign", cta: "Open the campaign", img: "/assets/v2/post.jpg",
     alt: "Post preview: the winning cut in the centre with glowing arms to eight short-video networks",
   },
   {
-    id: "clips", size: "v2-f-half", label: "Clip finder", title: "Got the music video? Six clips, ranked.",
+    id: "clips", size: "v2-f-half", label: "Step 6 · Clip finder", title: "Got the music video? Six clips, ranked.",
     text: "Drop the video: it listens for the hook and the drop, watches for movement and camera cuts, and exports vertical clips.",
-    href: "/clips/", cta: "Open the Clip finder", img: "/assets/v2/clips.jpg",
+    href: "/studio/#clips", cta: "Open the Clip finder", img: "/assets/v2/clips.jpg",
     alt: "Clip finder results: a timeline of ranked moments and a vertical clip preview",
   },
   {
@@ -93,11 +102,13 @@ const CUT_STACK = [
 ] as const;
 
 const STEPS = [
-  { n: "01", name: "Song", text: "Drop in the release. Beats, bars and sections are read in seconds, right in the browser." },
-  { n: "02", name: "Hook radar", text: "Every bar window is scored for loudness, repetition and punch. The winner starts on a bar line." },
-  { n: "03", name: "Twenty cuts", text: "Trend formats cut on the beats of the part that suits them, each labelled as AI and scored for virality." },
-  { n: "04", name: "Swipe and vote", text: "The team swipes right on the keepers; the room votes by QR, and every vote moves the score." },
-  { n: "05", name: "Post and learn", text: "The winner is prepared for eight networks; every result trains the next batch." },
+  { n: "01", name: "Song", href: "/studio/#song", text: "Drop in the release. Beats, bars and sections are read in seconds, right in the browser." },
+  { n: "02", name: "Hook radar", href: "/studio/#radar", text: "Every bar window is scored for loudness, repetition and punch. The hook starts on a bar line." },
+  { n: "03", name: "Variants", href: "/studio/#wall", text: "Trend formats cut on the beat of the part of the song that suits each, every one labelled as AI." },
+  { n: "04", name: "Swipe", href: "/studio/#swipe", text: "Twenty cuts with a virality score and the reasons. The team swipes right on the keepers." },
+  { n: "05", name: "Loop", href: "/studio/#loop", text: "The room votes by QR, then Gen 2 re-edits the winner on the beat, live." },
+  { n: "06", name: "Clip finder", href: "/studio/#clips", text: "Drop the official video: six ranked vertical clips join the plan, cut in the browser." },
+  { n: "07", name: "Campaign and post", href: "/studio/#campaign", text: "A 14-day plan with a title, description and hashtags per network, editable, posted from the calendar." },
 ] as const;
 
 const COMPARE = [
@@ -134,7 +145,7 @@ const FAQ = [
   { q: "Does it work on any song?", a: "Yes. “Analyse your own song” in the studio and the Clip finder both run in the browser on any file, and nothing is uploaded." },
   { q: "Where does the virality score come from?", a: "Nine factors from the song, the picture and the caption: inside the hook, chorus or drop energy, starting on a hit, format fit, a format that travels, movement, fast cuts, colour, and a caption that asks for a response. The weights start hand-set; swipes, votes and results move them." },
   { q: "How accurate is it?", a: "On Nirvana it found 100 BPM, ten sections and the hook at 0:57–1:12, the top of the chorus. The virality score is not validated yet: the Learn page backtests it on a label's own past clips. Until then it ranks, and the room decides." },
-  { q: "Does it really post?", a: "Not yet. The Post page is a preview: connecting accounts needs each network's approved API access, so nothing is posted." },
+  { q: "Does it really post?", a: "Not yet. Posting from the campaign calendar is a preview: connecting accounts needs each network's approved API access, so nothing is posted." },
   { q: "What about rights and AI labels?", a: "Built for a label's own catalogue. AI scenes never show the artist, every AI frame is labelled, the official video plays only through YouTube's player, and pasted lyrics stay in the browser." },
   { q: "What does it cost to run?", a: "About six generation credits per AI cut: one image and one five-second clip. The analysis, the Clip finder and the voting need none." },
 ] as const;
@@ -295,7 +306,7 @@ function Index() {
           <HeroField />
           <div className="v2-beam" aria-hidden="true" />
           <div className="v2-hero-in">
-            <a className="v2-badge hl-enter" style={d(".05s")} href="/swipe/">
+            <a className="v2-badge hl-enter" style={d(".05s")} href="/studio/#swipe">
               <span className="v2-badge-new">New</span>Swipe 20 cuts, vote live, post everywhere<span aria-hidden="true">→</span>
             </a>
             <h1 id="hero-title" className="v2-h1 hl-enter" style={d(".12s")}>Find the 14 seconds<br />that <span className="hl-grad-text">travel.</span></h1>
@@ -358,7 +369,7 @@ function Index() {
         <section id="how" className="v2-sec" aria-labelledby="how-title">
           <div className="v2-head" data-reveal>
             <span className="hl-label">How it works</span>
-            <h2 id="how-title" className="v2-h2">From song to campaign<br />in five steps.</h2>
+            <h2 id="how-title" className="v2-h2">From song to campaign<br />in seven steps.</h2>
           </div>
           <ol className="v2-steps">
             {STEPS.map((s, i) => (
@@ -366,8 +377,14 @@ function Index() {
                 <span className="v2-step-n">{s.n}</span>
                 <h3>{s.name}</h3>
                 <p>{s.text}</p>
+                <a className="v2-step-go" href={s.href}>Open step {i + 1} →</a>
               </li>
             ))}
+            <li className="v2-step v2-step-cta hl-spot" data-reveal style={d(".5s")}>
+              <h3>One studio, every step</h3>
+              <p>The whole flow lives in the studio, in order, from the song to the posting calendar.</p>
+              <a className="hl-btn hl-btn-light" href="/studio/">Launch the studio</a>
+            </li>
           </ol>
         </section>
 
@@ -438,7 +455,7 @@ function Index() {
           <p className="v2-lede" data-reveal>INNA, Nirvana: hook at 0:57, twenty AI cuts across eight parts of the song, ready for the room.</p>
           <div className="v2-ctas" data-reveal>
             <a className="hl-btn hl-btn-light hl-btn-lg" href="/studio/">Launch the studio</a>
-            <a className="hl-btn hl-btn-ghost hl-btn-lg" href="/swipe/">Start swiping</a>
+            <a className="hl-btn hl-btn-ghost hl-btn-lg" href="/studio/#swipe">Start swiping</a>
           </div>
         </section>
       </main>
@@ -449,9 +466,9 @@ function Index() {
             <a className="hl-brand" href="/" aria-label="HOOKLOOP home"><i />HOOKLOOP</a>
             <p>Find the hook. Let the room decide. Built in 24 hours at HACKSTAGE 2026, Bucharest.</p>
           </div>
-          <nav className="v2-foot-col" aria-label="Product">
-            <span>Product</span>
-            {LINKS.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
+          <nav className="v2-foot-col" aria-label="The studio">
+            <span>The studio</span>
+            {STUDIO.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
           </nav>
           <nav className="v2-foot-col" aria-label="On this page">
             <span>On this page</span>

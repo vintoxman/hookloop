@@ -29,4 +29,21 @@
     const c = e.target.closest && e.target.closest('.hl-spot'); if (!c) return;
     const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
   }, { passive: true });
+  /* Inside the studio: links to a studio step move the studio; other links open in the whole window. */
+  if (d.documentElement.classList.contains('hl-embed')) {
+    const STEP = {'/swipe/': 'swipe', '/clips/': 'clips', '/post/': 'campaign'};
+    d.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+      if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+      e.preventDefault();
+      const view = u.pathname === '/studio/' ? (u.hash.slice(1) || 'song') : STEP[u.pathname];
+      if (view && window.parent !== window) window.parent.postMessage({hl: 'go', view, post: u.pathname === '/post/', n: u.searchParams.get('n')}, location.origin);
+      else window.top.location.href = u.href;
+    }, true);
+    window.addEventListener('message', e => {
+      if (e.origin === location.origin && e.data && e.data.hl === 'pause') d.querySelectorAll('video, audio').forEach(m => { try { m.pause(); } catch (err) { /* ignore */ } });
+    });
+  }
 })();

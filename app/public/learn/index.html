@@ -55,7 +55,9 @@ section{margin-top:64px}
 .note{font-size:13px;color:var(--dim);line-height:1.5}
 .math{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:rgba(255,255,255,.05);border-radius:12px;padding:12px 14px;color:var(--blush);display:inline-block;margin:10px 0}
 .bt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:20px}
-.drop{position:relative;border:2px dashed rgba(255,255,255,.22);border-radius:18px;padding:26px;text-align:center;cursor:pointer}
+.drop{position:relative;display:block;max-width:620px;box-sizing:border-box;border:2px dashed rgba(255,255,255,.22);border-radius:18px;padding:28px 24px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop b{display:block;font-size:18px;margin-bottom:6px}
+.drop:focus-within{border-color:var(--acc)}
 .drop:hover{border-color:var(--acc)}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .btn{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;padding:11px 18px;background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
@@ -90,11 +92,10 @@ h1,h2,h3{letter-spacing:-.028em}
   <div class="hl-nav-in">
     <a class="hl-brand" href="/" aria-label="HOOKLOOP home"><i></i>HOOKLOOP</a>
     <nav class="hl-links" aria-label="Product">
-      <a href="/studio/">Studio</a>
-      <a href="/swipe/">Swipe</a>
-      <a href="/clips/">Clip finder</a>
+      <a href="/#features">Platform</a>
+      <a href="/#how">How it works</a>
       <a href="/learn/">How it learns</a>
-      <a href="/post/">Post</a>
+      <a href="/#faq">Questions</a>
     </nav>
     <div class="hl-cta">
       <a class="hl-btn hl-btn-ghost" href="/#demo">Watch demo</a>
@@ -103,7 +104,7 @@ h1,h2,h3{letter-spacing:-.028em}
     </div>
   </div>
   <nav class="hl-sheet" id="hl-sheet" aria-label="Menu" hidden>
-    <a href="/">Home</a><a href="/studio/">Studio</a><a href="/swipe/">Swipe</a><a href="/clips/">Clip finder</a><a href="/learn/">How it learns</a><a href="/post/">Post</a><a href="/#demo">Watch the demo</a>
+    <a href="/">Home</a><a href="/#features">Platform</a><a href="/#how">How it works</a><a href="/learn/">How it learns</a><a href="/#faq">Questions</a><a href="/#demo">Watch the demo</a><a href="/studio/">Launch the studio</a>
   </nav>
 </header>
 <main>
@@ -160,7 +161,7 @@ h1,h2,h3{letter-spacing:-.028em}
     <p class="lede">Drop the label’s own history of past short videos (exported from TikTok or Reels analytics) and the engine scores each one as if it were new, then checks its ranking against the real views. No past data is connected in this demo: we will not show numbers that did not come from the label.</p>
     <div class="bt">
       <div>
-        <label class="drop"><b>Drop a CSV of past clips</b><br><span class="note">columns: format, part of the song, caption, views</span><input type="file" id="csv" accept=".csv,text/csv"></label>
+        <label class="drop"><b>Drop a CSV of past clips</b><span class="note">columns: format, part of the song, caption, views</span><input type="file" id="csv" accept=".csv,text/csv"></label>
         <p style="margin-top:14px"><a class="btn" id="tpl" download="hookloop-backtest-template.csv" href="#">Download the template</a></p>
         <p class="note" id="btMsg">Waiting for the label’s data.</p>
       </div>
@@ -232,8 +233,8 @@ $('#csv').addEventListener('change', async e => {
 </script>
 <footer class="hl-footer">
   <div class="hl-footer-in">
-    <nav class="hl-flow" aria-label="The HOOKLOOP flow">
-      <a href="/studio/">Studio</a><i>→</i><a href="/swipe/">Swipe</a><i>→</i><a href="/post/">Post</a><i>→</i><a href="/learn/">How it learns</a><i>·</i><a href="/clips/">Clip finder</a>
+    <nav class="hl-flow" aria-label="The studio, step by step">
+      <a href="/studio/#song">Song</a><i>→</i><a href="/studio/#radar">Hook radar</a><i>→</i><a href="/studio/#wall">Variants</a><i>→</i><a href="/studio/#swipe">Swipe</a><i>→</i><a href="/studio/#loop">Loop</a><i>→</i><a href="/studio/#clips">Clip finder</a><i>→</i><a href="/studio/#campaign">Campaign</a><i>·</i><a href="/learn/">How it learns</a>
     </nav>
     <p class="hl-fine">HOOKLOOP, built in 24 hours at HACKSTAGE 2026, Bucharest. Song: INNA, Nirvana (Global Records), used within the event. Every AI scene is labelled.</p>
     <a class="hl-top" href="#top">Back to top ↑</a>
